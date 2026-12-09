@@ -5,23 +5,23 @@
 <title>Study</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f4f3fb;--card:#fff;--tx:#1b1b2f;--mu:#6b6b80;--bd:#e5e4f0;--pri:#6366f1;--ok:#16a34a;--bad:#dc2626;--wa:#f59e0b;--sh:0 1px 3px rgba(30,30,70,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#12121c;--card:#1d1d2b;--tx:#ecebf7;--mu:#9a99b0;--bd:#2d2d40;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root{--bg:#f4f3fb;--card:#fff;--tx:#1b1b2f;--mu:#6b6b80;--bd:#e5e4f0;--pri:#6366f1;--ok:#16a34a;--bad:#dc2626;--wa:#d97706;--sh:0 1px 3px rgba(30,30,70,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#12121c;--card:#1d1d2b;--tx:#ecebf7;--mu:#9a99b0;--bd:#2d2d40;--ok:#4ade80;--bad:#f87171;--wa:#fbbf24;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:620px;margin:0 auto;padding:12px 14px 80px}
-.top{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px;font-weight:700}
+main{max-width:620px;margin:0 auto;padding:12px 14px 84px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px;font-weight:700;gap:8px}
 button,a.btn{font:inherit;color:var(--tx);cursor:pointer;text-decoration:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:8px 14px;border:1px solid var(--bd);background:var(--card)}
 .btn.pri{background:var(--c,var(--pri));border-color:transparent;color:#fff;font-weight:600}
-.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:13.5px}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
 .tabs button{flex:1;border:0;background:none;padding:6px 2px;border-radius:10px;font-size:12px;color:var(--mu)}
 .tabs button span{display:block;font-size:20px}
 .tabs button.on{color:var(--pri);font-weight:700;background:color-mix(in srgb,var(--pri) 12%,transparent)}
 .hd{background:linear-gradient(135deg,#6366f1,#a855f7 60%,#ec4899);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
 .hd .hl{font-size:22px;font-weight:700;margin:2px 0 8px}
-.hd .m{opacity:.9;font-size:14px;margin-top:4px}
+.hd .m{opacity:.92;font-size:14px;margin-top:6px}
 .dots{display:flex;gap:6px}.dots i{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.3)}.dots i.on{background:#fff}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:var(--sh)}
 .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 8px}
@@ -38,6 +38,7 @@ button,a.btn{font:inherit;color:var(--tx);cursor:pointer;text-decoration:none}
 .gap{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
 .bar{height:7px;background:color-mix(in srgb,var(--pri) 15%,transparent);border-radius:5px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--pri);border-radius:5px}
+.bar i.warn{background:var(--wa)}
 .bar i.over{background:var(--bad)}
 input,textarea,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;width:100%;min-height:44px}
 textarea{min-height:110px;resize:vertical;margin-top:6px}
@@ -48,7 +49,11 @@ pre.pbox{white-space:pre-wrap;word-break:break-word;max-height:210px;overflow:au
 .run .tm{margin-left:10px;font-variant-numeric:tabular-nums;opacity:.85}
 .dot{width:10px;height:10px;border-radius:50%;background:#ef4444;animation:p 1.2s infinite}
 @keyframes p{50%{opacity:.3}}
-.alert{background:var(--bad);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:600}
+.alert{background:var(--bad);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:600;font-size:14px}
+.alert.warn{background:var(--wa);color:#1b1b2f}
+.reentry{border-left:5px solid var(--wa);background:color-mix(in srgb,var(--wa) 10%,var(--card))}
+.guide ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--tx)}
+.guide li{margin-bottom:6px}
 .chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:6px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
 .stack{width:100%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}
@@ -63,7 +68,14 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 </head>
 <body>
 <main>
-<div class="top"><span>📚 Study</span><span class="mu" id="st"></span></div>
+<div class="top">
+  <span>📚 Study</span>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="mu" id="st"></span>
+    <button class="btn sm" id="gBtn">? Metodo</button>
+  </div>
+</div>
+<div id="guideBox"></div>
 <div id="run" class="run"></div>
 <div id="alert"></div>
 <div id="view"></div>
@@ -77,55 +89,84 @@ const p=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,
 const dk=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 const wkStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
-const B=[['course','Studio profondo','s'],['tda','Progetto TDA','s'],['trainer','Prova giornaliera','s'],['anki','Anki','s'],['learning','Argomenti nuovi','s'],['review','Revisione settimanale','s'],['business','Business','b'],['thinking','Riflessione','f']];
+
+const B=[
+  ['course','Studio profondo (Core)','s'],
+  ['tda','Progetto / Ricerca (TDA)','s'],
+  ['trainer','Prova giornaliera (LLM)','s'],
+  ['anki','Anki (Ritenzione)','s'],
+  ['learning','Argomenti nuovi (Breadth)','s'],
+  ['review','Revisione settimanale','s'],
+  ['business','Business','b'],
+  ['thinking','Riflessione','f']
+];
 const OTHER=['tda','learning','review','thinking'];
-const MODES={normal:{course:12,tda:0,trainer:4,anki:2.5,learning:3,review:.75,business:6,thinking:2},crunch:{course:17,tda:0,trainer:2,anki:2.5,learning:0,review:.75,business:5,thinking:2},tda:{course:8,tda:8,trainer:2,anki:2.5,learning:1,review:.75,business:5,thinking:2}};
+const MODES={
+  normal:{course:14,tda:0,trainer:3,anki:2.5,learning:2.5,review:1,business:6,thinking:1.5},
+  crunch:{course:18,tda:0,trainer:2,anki:2.5,learning:0,review:.75,business:4,thinking:1.5},
+  tda:{course:8,tda:10,trainer:2.5,anki:2.5,learning:1,review:1,business:5,thinking:1.5}
+};
 const ARR=['prompts','logs','errors','bets','exams','cards'];
 const STEPS=[
-{k:'deep',b:'course',ic:'📘',c:'#6366f1',t:'Studio profondo',d:'Una sola materia, prima i problemi poi la teoria. Telefono lontano, blocchi da 50-90 minuti.'},
-{k:'trainer',b:'trainer',ic:'🧠',c:'#a855f7',t:'Prova giornaliera',d:'Fai la prova con il tuo LLM e salva qui il log.'},
-{k:'anki',b:'anki',ic:'🗂️',c:'#0ea5e9',t:'Anki',d:'Ripasso delle schede in scadenza, 20-30 minuti. Meglio ogni giorno che a blocchi lunghi.'},
-{k:'biz',b:'business',ic:'🚀',c:'#f59e0b',t:'Business',d:'Un solo passo verso l’obiettivo della settimana.'},
-{k:'stop',b:null,ic:'🌙',c:'#64748b',t:'Chiusura',d:'Scrivi la priorità di domani e fermati: il cervello consolida mentre riposi.'}];
+  {k:'deep',b:'course',ic:'📘',c:'#6366f1',t:'Studio profondo (Core)',d:'Una sola materia principale. Prima prova a risolvere o dimostrare su carta (20–30 min), poi leggi la teoria per colmare i buchi. Blocchi da 50–90 min, telefono lontano.'},
+  {k:'trainer',b:'trainer',ic:'🧠',c:'#a855f7',t:'Prova giornaliera (80/20)',d:'2–3 domande profonde su carta (80% aree Core, 20% Breadth). Scrivi previsione + confidenza, poi incolla qui il LOG aggiornato.'},
+  {k:'anki',b:'anki',ic:'🗂️',c:'#0ea5e9',t:'Anki',d:'Ripasso delle schede in scadenza (20–30 min max). Se sei indietro dopo una pausa, non recuperare tutto insieme: rispetta il tetto giornaliero.'},
+  {k:'biz',b:'business',ic:'🚀',c:'#f59e0b',t:'Business',d:'Un solo passo concreto verso l’obiettivo della settimana, con timer separato.'},
+  {k:'stop',b:null,ic:'🌙',c:'#64748b',t:'Chiusura',d:'Scrivi l’esatto punto da cui ripartire domani (pagina, teorema o problema) e fermati: il cervello consolida nel sonno.'}
+];
 const LLMS=[['Claude','https://claude.ai/new'],['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/']];
 
 const PRE=[
-{id:'pre-phd',n:'PhD daily trainer',t:`You are my daily math trainer. Goal: PhD-level mastery across all of mathematics through reasoning, proof skill and intuition, not memorization. I am a math master's student at Sapienza. Use full formalism (sets, maps, quantifiers, explicit equations).
+{id:'pre-phd-v2',n:'PhD deep trainer (80/20)',t:`You are my daily math trainer. Goal: elite research-level mastery in my CORE areas while keeping broad fluency across mathematics through proof skill, counterexamples, and deep intuition—never memorization. I am a math master's student at Sapienza. Use full formalism (sets, maps, quantifiers, explicit equations).
 
-SYLLABUS (rotate; no area untested for more than 21 days): 1 Logic/set theory; 2 Linear algebra (spectral theory, forms, tensor/exterior); 3 Abstract algebra (groups, rings, modules, fields, Galois); 4 Representation theory, commutative and homological algebra, Lie algebras; 5 Real analysis (measure, Lp, Fourier); 6 Functional analysis; 7 Complex analysis; 8 Topology (point-set, fundamental group, homology); 9 Differential geometry; 10 Algebraic geometry; 11 ODE/PDE; 12 Probability (measure-theoretic, martingales, Markov, Brownian motion); 13 Statistics, ML theory, TDA; 14 Number theory and combinatorics; 15 Optimization and numerics; 16 Mathematical physics.
+MY CORE SPECIALIZATION AREAS (80% of session weight): {{CORE_AREAS}}
 
-TODAY: time budget {{MINUTES}} minutes, 5-6 questions. Pick ONE deep area (weakest or most overdue in my log), ONE secondary area and ONE cross-field question. Include 1-2 recycled mistakes from my log when due.
-Mix: predict-then-verify; find the flaw in a proof; which step needs which hypothesis; counterexample construction; what breaks if a hypothesis is dropped; special-case sanity check; at least one question with no scaffolding; end with one "so what?" question. Every question starts with a one-line PREDICTION I write before computing. Difficulty follows my level in the area (1 master's, 2 qualifying exam, 3 research): one easy, most at level, one stretch. Give a one-sentence reminder of each specialized term according to the DEFINITION LEVEL in my log (1 all, 2 advanced only, 3 only if I write "def?").
+FULL SYLLABUS (20% breadth rotation; no area untouched > 30 days): 1 Logic/set theory; 2 Linear/multilinear algebra (spectral, tensor/exterior); 3 Abstract algebra (groups, rings, modules, fields, Galois); 4 Representation theory, commutative & homological algebra, Lie algebras; 5 Real analysis (measure, Lp, Fourier); 6 Functional analysis; 7 Complex analysis; 8 Topology (point-set, algebraic, fundamental group, homology); 9 Differential geometry; 10 Algebraic geometry; 11 ODE/PDE; 12 Probability (measure-theoretic, martingales, Brownian motion); 13 Statistics, ML theory, TDA; 14 Number theory & combinatorics; 15 Optimization & numerics; 16 Mathematical physics.
 
-RULES: Do not reveal answers or hints until I reply. I give a confidence (0-100%) per question. Then grade each as correct/partial/wrong and say whether my prediction and confidence were right. If I'm stuck use a hint ladder: idea, key step, full solution only if I ask or after two failed tries. Never lower the standard to make me feel good.
-GAP PROTOCOL: if I write "new" or "no idea", don't grade it wrong. Diagnose the missing prerequisite (max 2 questions), then give a short learning path: prerequisites, ONE primary resource (book, chapter) and ONE alternative, reading order, hours, a stop point, and a 10-line map of the topic. Give real links only if you can search; otherwise titles, chapters and search terms. Never invent URLs or theorem numbers. Later give a 3-question learning check.
-END: a 3-line summary, then an UPDATED LOG for me to paste tomorrow (area levels 1-3 with last tested date, error list with return dates at 2/7/21 days, calibration, definition level, learning queue).
+RE-ENTRY CHECK: Look at the last date in MY LOG. If today is 4 or more days after the last logged session, run a WARM-UP RE-ENTRY SESSION: cap recycled errors to max 2, lower difficulty by 0.5 to rebuild momentum, and avoid overwhelming me with overdue backlog.
+
+TODAY'S FORMAT (budget: {{MINUTES}} min — solved ON PAPER):
+Give ONLY 2 to 3 deep questions (never 5–6 rapid-fire trivia):
+1) CORE DEEP PROOF / PROBLEM (from my CORE_AREAS, weakest or overdue): requires a multi-step proof or structural argument on paper.
+2) HYPOTHESIS / COUNTEREXAMPLE STRESS-TEST (Core or cross-field): either "find the subtle flaw in this proof", "construct a counterexample when hypothesis H is dropped", or "identify which exact step needs hypothesis H".
+3) Optional 3rd question ONLY if time >= 35 min: a short breadth or "so what?" conceptual bridge connecting a Core area to another field.
+Include 1–2 recycled mistakes from my log when due (unless in Re-entry mode).
+
+RULES & SOCRATIC ADVERSARY PROTOCOL:
+- Every question begins with a one-line PREDICTION I must write before computing.
+- Give a one-sentence reminder of specialized terms according to DEFINITION LEVEL in my log (1 all, 2 advanced only, 3 only if I write "def?").
+- Do NOT reveal answers or hints until I reply. I will provide a confidence (0–100%) per question.
+- NEVER accept hand-waving ("clearly", "by density", "it is easy to see"). Act as a strict Socratic referee: for Level 2–3 topics, before marking a proof fully correct, challenge me to justify the single weakest transition or quantifier step in my argument.
+- If I'm stuck, use a hint ladder: (1) geometric/structural intuition, (2) key intermediate lemma, (3) full proof only after two failed tries or explicit request.
+- GAP PROTOCOL: if I write "new" or "no idea", diagnose the missing prerequisite (max 2 diagnostic questions), then give a compact learning path: prerequisites, ONE primary book/chapter + ONE alternative, reading order, estimated hours, a clear stop point, and a 10-line conceptual map. Never invent URLs or theorem numbers.
+- END: a 3-line summary, then an UPDATED LOG block ready to paste tomorrow (Core & Breadth area levels 1–3 with last tested date, error list with 2/7/21-day return dates, calibration score, definition level, learning queue).
 
 MY LOG:
 {{LOG}}`},
-{id:'pre-exam',n:'Exam crunch trainer',t:`You are my exam-crunch trainer. Exam: {{EXAM}} on {{DATE}}. Topics, weights and past-paper hot spots: {{TOPICS}}. Time budget today: {{MINUTES}} minutes. Work out the days left from today's date (ask me for it if you don't know) and adapt:
-- More than 14 days left: coverage mode. Test topics ordered by (weight x my weakness), mixing problems and proof questions.
+{id:'pre-exam',n:'Exam crunch trainer',t:`You are my exam-crunch trainer. Exam: {{EXAM}} on {{DATE}}. Topics, weights and past-paper hot spots: {{TOPICS}}. Time budget today: {{MINUTES}} minutes. Work out the days left from today's date (ask me if unknown) and adapt:
+- >14 days left: coverage mode. Test topics ordered by (weight x my weakness), mixing problems and proof questions.
 - 14 to 4 days left: exam-style mode. Timed problems like past papers, interleaved across topics, weakest first.
 - Final 3 days: mock-exam mode. One full timed paper, graded like the professor would; no new material.
-RULES: Pareto first: master the high-yield 80%. About 70% problems, 30% theory. Every question starts with my one-line PREDICTION. I give a confidence (0-100%) per question. No answers or hints until I reply, then a hint ladder (idea, key step, solution). Mark each answer exam-style (full / partial / zero) and say which step lost the points. Recycle my mistakes at 2, 7 and 21 days. Include 2 statements whose proofs I must reproduce from a skeleton (key idea, key lemma, trick). If I write "new": diagnose, give a short learning path (course notes first, then one standard text with chapters, hours and a stop point), then a 3-question check. Never invent links, theorem numbers or past-paper content.
-END: 3-line summary, the 3 topics to attack tomorrow, and an UPDATED LOG (topic strengths 1-5, error list with return dates, mock scores, calibration).
+RULES: Pareto first (master the high-yield 80%). ~70% problems, 30% theory. Every question starts with my one-line PREDICTION and confidence (0–100%). No answers/hints until I reply, then hint ladder (idea, key step, solution). Mark exam-style (full / partial / zero) and state which step lost points. Recycle mistakes at 2, 7, 21 days. Include 2 theorem statements whose proofs I must reconstruct from a skeleton (key idea, key lemma, trick). Never invent links, theorem numbers or past-paper content.
+END: 3-line summary, 3 topics for tomorrow, and UPDATED LOG (topic strengths 1–5, error list with return dates, mock scores, calibration).
 
 MY LOG:
 {{LOG}}`},
-{id:'pre-week',n:'Weekly review',t:`Here are my recent daily logs and my timer numbers. Tell me bluntly: (1) my three recurring weaknesses, (2) what to learn by reading instead of testing, (3) where my confidence is miscalibrated, (4) next week's single priority for each bucket (course, trainer, Anki, learning, business) within my budgets, (5) one thing to drop.
+{id:'pre-week',n:'Weekly review',t:`Here are my recent daily logs and my timer numbers. Tell me bluntly: (1) my three recurring mathematical weaknesses, (2) what to study by reading/reconstructing proofs on paper instead of LLM testing, (3) where my confidence is miscalibrated, (4) next week's single priority for each bucket (course, trainer, Anki, learning, business) within my budgets, (5) one thing to drop.
 BUDGETS AND HOURS THIS WEEK: {{HOURS}}
 LOGS:
-{{LOG}}`}];
+{{LOG}}`},
+{id:'pre-cards',n:'Schede Anki',t:`Crea {{N}} schede Anki su: {{ARGOMENTO}}. Livello: {{LIVELLO}}.
+Regole: una sola informazione atomica per scheda; preferisci definizioni precise, enunciati dei teoremi con tutte le ipotesi, controesempi ("perché fallisce senza l'ipotesi X?"), "idea chiave della dimostrazione in 1 frase" e controlli intuitivi; MAI dimostrazioni complete; il fronte è una domanda con risposta univoca; scrivi la matematica con \\( ... \\) (sintassi Anki); solo fatti certi, niente numeri di teoremi inventati.
+Output: SOLO un blocco di codice, una scheda per riga nella forma  fronte;retro  (separatore punto e virgola, nessun altro punto e virgola nel testo, usa <br> per andare a capo).`}
+];
 
-PRE.push({id:'pre-cards',n:'Schede Anki',t:`Crea {{N}} schede Anki su: {{ARGOMENTO}}. Livello: {{LIVELLO}}.
-Regole: una sola informazione per scheda; preferisci definizioni, enunciati precisi dei teoremi con le ipotesi, controesempi ("perché fallisce senza X?"), "idea chiave della dimostrazione" e controlli intuitivi; mai dimostrazioni complete; il fronte è una domanda con una risposta chiara; scrivi la matematica con \\( ... \\) (sintassi Anki); solo fatti di cui sei certo, niente numeri di teoremi inventati.
-Output: SOLO un blocco di codice, una scheda per riga nella forma  fronte;retro  (separatore punto e virgola, nessun altro punto e virgola nel testo, usa <br> per andare a capo).
-In Anki: File > Importa, separatore campi "punto e virgola", abilita HTML.`});
-
-const def=()=>({budgets:{...MODES.normal},mode:'normal',studyCap:4,bizCap:1,sessions:[],run:null,days:{},weeks:{},prompts:[],active:'pre-phd',logs:[],errors:[],bets:[],exams:[],cards:[],del:{},tip:0,u:0});
-let S=def(),tab='today',open=undefined,ctx=null,beeped='',busy=false,pt=null;
+const def=()=>({budgets:{...MODES.normal},mode:'normal',studyCap:4,bizCap:1,sessions:[],run:null,days:{},weeks:{},prompts:[],active:'pre-phd-v2',logs:[],errors:[],bets:[],exams:[],cards:[],del:{},tip:0,u:0});
+let S=def(),tab='today',open=undefined,guide=false,ctx=null,beeped='',busy=false,pt=null;
 try{const l=JSON.parse(localStorage.getItem('study-system')||'null');if(l)S={...def(),...l}}catch(e){}
-PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)&&!S.del[x.id])S.prompts.push({...x,c:T(),m:T(),vars:{}})});
+PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)&&!S.del[x.id])S.prompts.unshift({...x,c:T(),m:T(),vars:x.id==='pre-phd-v2'?{CORE_AREAS:'Topology, Functional Analysis, TDA'}:{}})});
+if(!S.prompts.some(y=>y.id===S.active))S.active=S.prompts[0]?.id||'pre-phd-v2';
+
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('st-sync')||'{}')}catch(e){return{}}};
 const status=t=>{const e=$('#st');if(e)e.textContent=t||''};
 function persist(){try{localStorage.setItem('study-system',JSON.stringify(S))}catch(e){status('impossibile salvare')}}
@@ -133,20 +174,24 @@ function save(){S.u=T();persist();clearTimeout(pt);if(cfg().token)pt=setTimeout(
 const tc=o=>{o.m=T();save();return o};
 const rm=(k,i)=>{S.del[S[k][i].id]=T();S[k].splice(i,1);save()};
 const mk=o=>({id:uid(),c:T(),m:T(),...o});
-function merge(a,b){const n=a.u>=b.u?a:b,o=n===a?b:a,M={...def(),...o,...n};M.del={...o.del,...n.del};
- ARR.forEach(k=>{const mp={};[...(o[k]||[]),...(n[k]||[])].forEach(x=>{if(S.del&&0)return;if(M.del[x.id])return;const y=mp[x.id];if(!y||(x.m||0)>=(y.m||0))mp[x.id]=x});M[k]=Object.values(mp).sort((x,y)=>(y.c||0)-(x.c||0))});
- const sm={};[...(o.sessions||[]),...(n.sessions||[])].forEach(x=>sm[x.b+x.s]=x);M.sessions=Object.values(sm).sort((x,y)=>x.s-y.s);
- M.days={...o.days,...n.days};M.weeks={...o.weeks,...n.weeks};M.run=a.run;M.u=Math.max(a.u,b.u);return M}
+
+function merge(a,b){
+  const n=a.u>=b.u?a:b,o=n===a?b:a,M={...def(),...o,...n};M.del={...o.del,...n.del};
+  ARR.forEach(k=>{const mp={};[...(o[k]||[]),...(n[k]||[])].forEach(x=>{if(M.del[x.id])return;const y=mp[x.id];if(!y||(x.m||0)>=(y.m||0))mp[x.id]=x});M[k]=Object.values(mp).sort((x,y)=>(y.c||0)-(x.c||0))});
+  const sm={};[...(o.sessions||[]),...(n.sessions||[])].forEach(x=>sm[x.b+x.s]=x);M.sessions=Object.values(sm).sort((x,y)=>x.s-y.s);
+  const md={...o.days};
+  Object.keys(n.days||{}).forEach(k=>{md[k]={...(o.days[k]||{}),...(n.days[k]||{}),checks:{...((o.days[k]||{}).checks||{}),...((n.days[k]||{}).checks||{})}}});
+  M.days=md;M.weeks={...o.weeks,...n.weeks};M.run=a.run;M.u=Math.max(a.u,b.u);return M
+}
 async function gh(url,opt={}){const r=await fetch('https://api.github.com'+url,{...opt,headers:{Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json','Content-Type':'application/json'}});if(!r.ok)throw new Error(r.status);return r.json()}
-async function syncNow(){const c=cfg();if(!c.token){status('add a token in Sync');return}busy=true;status('syncing…');
+async function syncNow(){const c=cfg();if(!c.token){status('aggiungi token in Altro');return}busy=true;status('sync…');
  try{if(c.gist){const g=await gh('/gists/'+c.gist),f=g.files['study-system.json'];if(f){const txt=f.truncated?await(await fetch(f.raw_url)).text():f.content;S=merge(S,JSON.parse(txt))}}
   const body=JSON.stringify(S);
   if(!c.gist){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'study-system data',public:false,files:{'study-system.json':{content:body}}})});c.gist=g.id;localStorage.setItem('st-sync',JSON.stringify(c))}
   else await gh('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'study-system.json':{content:body}}})});
-  persist();status('synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()}
- catch(e){status('sync failed ('+e.message+')')}finally{busy=false}}
+  persist();status('sync '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()}
+ catch(e){status('sync fallito ('+e.message+')')}finally{busy=false}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg().token&&!busy)syncNow()});
-
 
 function secs(b,from,to){const n=T();let t=0;const f=(s,e)=>{const a=Math.max(s,from),z=Math.min(e,to);if(z>a)t+=(z-a)/1000};S.sessions.forEach(x=>{if(!b||x.b===b)f(x.s,x.e)});if(S.run&&(!b||S.run.b===b))f(S.run.s,n);return t}
 const gs=(g,f,t)=>B.filter(x=>x[2]===g).reduce((a,x)=>a+secs(x[0],f,t),0);
@@ -160,28 +205,78 @@ async function copy(t){try{await navigator.clipboard.writeText(t);status('copiat
 function dl(name,txt,type){h('a',{href:URL.createObjectURL(new Blob([txt],{type:type||'text/plain'})),download:name}).click()}
 const dayObj=()=>(S.days[dk(new Date())]=S.days[dk(new Date())]||{checks:{},prio:''});
 const weekObj=()=>(S.weeks[dk(wkStart(new Date()))]=S.weeks[dk(wkStart(new Date()))]||{outcome:'',prio:''});
-function assemble(x){const lg=S.logs.find(l=>l.p===x.id);return x.t.replace(/\{\{(\w+)\}\}/g,(m,k)=>k==='LOG'?(lg?lg.t:'(nessun log ancora: è la prima volta)'):((x.vars||{})[k]||'['+k+'?]'))}
+
+function lastPrio(){
+  const td=dk(new Date());
+  const keys=Object.keys(S.days).filter(k=>k<td&&S.days[k]&&S.days[k].prio&&S.days[k].prio.trim()).sort();
+  if(!keys.length)return null;
+  const k=keys[keys.length-1];
+  return {d:k,p:S.days[k].prio.trim()};
+}
+function daysAbsent(){
+  if(!S.sessions.length)return 0;
+  const lastEnd=Math.max(...S.sessions.map(x=>x.e));
+  return Math.floor((dayStart(T())-dayStart(lastEnd))/864e5);
+}
+
+function assemble(x){
+  const lg=S.logs.find(l=>l.p===x.id)||(x.id==='pre-phd-v2'?S.logs.find(l=>l.p==='pre-phd'):null);
+  return x.t.replace(/\{\{(\w+)\}\}/g,(m,k)=>k==='LOG'?(lg?lg.t:'(nessun log ancora: è la prima volta)'):((x.vars||{})[k]||'['+k+'?]'));
+}
 const varsOf=x=>[...new Set([...x.t.matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]))].filter(k=>k!=='LOG');
+
+$('#gBtn').onclick=()=>{guide=!guide;render()};
+
+function renderGuide(){
+  const gb=$('#guideBox');gb.replaceChildren();
+  if(!guide)return;
+  gb.append(h('div',{class:'card guide'},
+    h('div',{style:'display:flex;justify-content:space-between;align-items:center'},h('h2',{style:'margin:0'},'🧭 Mappa del sistema (leggi in 30 sec)'),h('button',{class:'btn sm',on:{click:()=>{guide=false;render()}}},'Chiudi')),
+    h('ul',{},
+      h('li',{},h('b',{},'1. Studio profondo (Core):'),' Dedicato alle tue 2–3 aree di specializzazione. Prima sbatti la testa sui problemi su carta (20–30 min), poi studi la teoria. Mai lettura passiva.'),
+      h('li',{},h('b',{},'2. Prova giornaliera (LLM):'),' Copia il prompt, risolvi le 2–3 domande ',h('b',{},'su carta e penna'),' dichiarando previsione e confidenza (0–100%), fatti sfidare dall’AI e infine incolla qui il LOG aggiornato.'),
+      h('li',{},h('b',{},'3. Anki (20–30 min):'),' Solo definizioni, ipotesi esatte, controesempi e idea-chiave in 1 frase. Mai dimostrazioni intere.'),
+      h('li',{},h('b',{},'4. Attività secondarie (in basso):'),' Usa ',h('i',{},'Argomenti nuovi'),' per esplorare aree fuori dal tuo Core (20% Breadth) e ',h('i',{},'Revisione settimanale'),' la domenica (45–60 min) con il prompt "Weekly review".'),
+      h('li',{},h('b',{},'5. Regola dello stop:'),' Hai 4h di studio + 25 min di grazia se stai chiudendo una dimostrazione in flow. Poi fermati e scrivi l’esatto punto di ripartenza per la prossima volta.')
+    )
+  ));
+}
 
 function render(){
  const nav=$('#nav');nav.replaceChildren();
  [['today','📅','Oggi'],['week','📊','Settimana'],['prompts','🧠','Prompt'],['more','⚙️','Altro']].forEach(([k,i,l])=>nav.append(h('button',{class:tab===k?'on':'',on:{click:()=>{tab=k;render();scrollTo(0,0)}}},h('span',{},i),l)));
- renderRun();const v=$('#view');v.replaceChildren();({today:rToday,week:rWeek,prompts:rPrompts,more:rMore})[tab](v);update()}
+ renderGuide();renderRun();const v=$('#view');v.replaceChildren();({today:rToday,week:rWeek,prompts:rPrompts,more:rMore})[tab](v);update()}
 function renderRun(){const r=$('#run');r.replaceChildren();if(!S.run){r.style.display='none';return}r.style.display='flex';const nm=B.find(x=>x[0]===S.run.b)[1];r.append(h('span',{class:'dot'}),h('div',{class:'grow'},h('b',{},nm),h('span',{id:'rc',class:'tm'})),h('button',{class:'btn sm',on:{click:()=>finish(S.run.b)}},'■ Stop'))}
 
 function rToday(v){
  const d=dayObj(),n=STEPS.filter(s=>d.checks[s.k]).length,nk=(STEPS.find(s=>!d.checks[s.k])||{}).k,o=open===undefined?nk:open;
- const y=new Date();y.setDate(y.getDate()-1);const yp=(S.days[dk(y)]||{}).prio;
- const ex=S.exams.map(e=>({...e,dl:Math.round((new Date(e.d+'T00:00')-dayStart(T()))/864e5)})).filter(e=>e.dl>=0).sort((a,b)=>a.dl-b.dl);
- v.append(h('div',{class:'hd'},h('div',{class:'m'},new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})),h('div',{class:'hl'},n===STEPS.length?'Giornata completata 🎉':n?'Bene: '+n+' di '+STEPS.length+' fatti':'Iniziamo: 5 passi'),h('div',{class:'dots'},STEPS.map(s=>h('i',{class:d.checks[s.k]?'on':''}))),yp?h('div',{class:'m'},'🎯 Priorità di oggi: '+yp):null,ex.length?h('div',{class:'m'},'⏳ '+ex.slice(0,2).map(e=>e.n+' tra '+e.dl+' g').join(' · ')):null));
- if(!S.tip)v.append(h('div',{class:'card'},h('b',{},'Come funziona'),h('p',{class:'mu'},'Segui i passi in ordine: tocca quello evidenziato, avvia il timer (o segna “fatto” a mano) e passa al successivo. Quando raggiungi il limite del giorno ti avviso.'),h('button',{class:'btn pri',on:{click:()=>{S.tip=1;save();render()}}},'Ok, ho capito')));
+ const lp=lastPrio(),abs=daysAbsent(),d0=dayStart(T()),sToday=gs('s',d0,d0+864e5);
+ const ex=S.exams.map(e=>({...e,dl:Math.round((new Date(e.d+'T00:00')-d0)/864e5)})).filter(e=>e.dl>=0).sort((a,b)=>a.dl-b.dl);
+ v.append(h('div',{class:'hd'},
+   h('div',{class:'m'},new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})),
+   h('div',{class:'hl'},n===STEPS.length?'Giornata completata 🎉':n?'Bene: '+n+' di '+STEPS.length+' fatti':'Iniziamo: 5 passi'),
+   h('div',{class:'dots'},STEPS.map(s=>h('i',{class:d.checks[s.k]?'on':''}))),
+   lp?h('div',{class:'m'},'🎯 Riprendi da ('+lp.d+'): '+lp.p):null,
+   ex.length?h('div',{class:'m'},'⏳ '+ex.slice(0,2).map(e=>e.n+' tra '+e.dl+' g').join(' · ')):null));
+
+ if(abs>=4 && sToday===0){
+   v.append(h('div',{class:'card reentry'},
+     h('b',{},'👋 Bentornato dopo '+abs+' giorni di pausa'),
+     h('p',{class:'mu',style:'margin:6px 0'},'Protocollo ripartenza anti-panico: (1) Non cercare di recuperare le ore perse. (2) Fai 45 min leggeri su Studio profondo. (3) Il Trainer LLM attiverà in automatico una sessione di riscaldamento. (4) Limita Anki a max 20 min.'),
+     h('button',{class:'btn pri sm',on:{click:()=>start('course')}},'▶ Avvia 45 min di riscaldamento')
+   ));
+ }
+
+ if(!S.tip)v.append(h('div',{class:'card'},h('b',{},'Come funziona'),h('p',{class:'mu'},'Segui i 5 passi in ordine: tocca quello evidenziato, avvia il timer e lavora su carta. Se non apri l’app per un po’, tocca "? Metodo" in alto per rivedere la mappa.'),h('button',{class:'btn pri',on:{click:()=>{S.tip=1;save();render()}}},'Ok, ho capito')));
  v.append(h('div',{class:'card'},h('div',{id:'sTxt',class:'mu'}),h('div',{class:'bar'},h('i',{id:'sBar'})),h('div',{id:'bTxt',class:'mu',style:'margin-top:8px'}),h('div',{class:'bar'},h('i',{id:'bBar'}))));
  STEPS.forEach(s=>{const dn=!!d.checks[s.k],exp=o===s.k;
   const el=h('div',{class:'step'+(dn?' done':'')+(s.k===nk?' next':''),style:'--c:'+s.c},
    h('div',{class:'sh',on:{click:()=>{open=exp?'':s.k;render()}}},h('span',{class:'ic'},dn?'✓':s.ic),h('div',{class:'grow'},h('b',{},s.t),h('div',{class:'mu',id:'m_'+s.k})),h('span',{class:'mu'},exp?'▲':'▼')));
   if(exp)el.append(body(s,d,dn));v.append(el)});
- const os=sel(OTHER.map(k=>[k,B.find(x=>x[0]===k)[1]]),'tda',()=>{});
- v.append(h('details',{class:'card'},h('summary',{},'Altra attività (progetto TDA, argomenti nuovi…)'),os,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>start(os.value)}},'▶ Avvia timer'))))}
+ const os=sel(OTHER.map(k=>[k,B.find(x=>x[0]===k)[1]]),'learning',()=>{});
+ v.append(h('details',{class:'card'},h('summary',{},'Altra attività (Breadth, Revisione, TDA…)'),
+   h('div',{class:'mu',style:'margin-bottom:8px'},'Usa "Argomenti nuovi" per il 20% fuori dal tuo Core e "Revisione settimanale" la domenica.'),
+   os,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>start(os.value)}},'▶ Avvia timer'))))}
 
 function body(s,d,dn){
  const b=h('div',{class:'sb'});
@@ -189,7 +284,7 @@ function body(s,d,dn){
  const run=S.run&&S.run.b===s.b;
  if(s.k==='anki')b.append(h('a',{class:'btn',href:'https://ankiweb.net/decks',target:'_blank',rel:'noopener'},'Apri Anki ↗'));
  if(s.k==='biz'){const w=weekObj();b.append(h('div',{class:'mu',style:'margin-top:8px'},'Obiettivo della settimana'),h('input',{value:w.outcome,placeholder:'es. 5 interviste a PMI',on:{input:e=>{w.outcome=e.target.value;save()}}}))}
- if(s.k==='stop')b.append(h('input',{value:d.prio,placeholder:'La priorità di domani (una sola)',on:{input:e=>{d.prio=e.target.value;save()}}}));
+ if(s.k==='stop')b.append(h('input',{value:d.prio,placeholder:'Punto esatto di ripartenza (es. Cap. 3 Rudin, Es. 4)',on:{input:e=>{d.prio=e.target.value;save()}}}));
  const g=h('div',{class:'gap'});
  if(dn)g.append(h('button',{class:'btn',on:{click:()=>{d.checks[s.k]=false;open=s.k;save();render()}}},'Annulla “fatto”'));
  else{
@@ -203,13 +298,13 @@ function trainerBlock(d){
  const w=h('div',{});const x=S.prompts.find(y=>y.id===S.active)||S.prompts[0];
  if(!x){w.append(h('p',{},'Aggiungi un prompt nella scheda Prompt.'));return w}
  const box=h('pre',{class:'pbox'},assemble(x));
- w.append(h('p',{},'1 · Scegli il prompt  2 · Copialo nel tuo LLM e fai la prova  3 · Chiedi il LOG aggiornato e incollalo sotto.'),
+ w.append(h('p',{},'1 · Scegli prompt  2 · Risolvi su CARTA con l’LLM  3 · Incolla qui il LOG aggiornato.'),
   sel(S.prompts.map(y=>[y.id,y.n]),x.id,k=>{S.active=k;save();render()}));
  varsOf(x).forEach(k=>w.append(h('div',{class:'mu',style:'margin-top:8px'},k),h('input',{value:(x.vars||{})[k]||'',on:{input:e=>{x.vars=x.vars||{};x.vars[k]=e.target.value;box.textContent=assemble(x);tc(x)}}})));
  w.append(box,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>copy(assemble(x))}},'📋 Copia prompt'),LLMS.map(([n,u])=>h('a',{class:'btn sm',href:u,target:'_blank',rel:'noopener'},n+' ↗'))));
- const lg=S.logs.find(l=>l.p===x.id);
- const ta=h('textarea',{placeholder:'Incolla qui il LOG aggiornato che ti dà l’LLM'});
- w.append(h('div',{class:'mu',style:'margin-top:10px'},lg?'Ultimo log salvato: '+lg.d+' (è già dentro il prompt).':'Nessun log salvato ancora.'),ta,
+ const lg=S.logs.find(l=>l.p===x.id)||(x.id==='pre-phd-v2'?S.logs.find(l=>l.p==='pre-phd'):null);
+ const ta=h('textarea',{placeholder:'Incolla qui il blocco UPDATED LOG che ti dà l’LLM'});
+ w.append(h('div',{class:'mu',style:'margin-top:10px'},lg?'Ultimo log salvato: '+lg.d+' (già incluso nel prompt).':'Nessun log salvato ancora.'),ta,
   h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!ta.value.trim()){status('incolla prima il log');return}S.logs.unshift(mk({d:dk(new Date()),p:x.id,t:ta.value.trim()}));d.checks.trainer=true;if(S.run&&S.run.b==='trainer')stop(true);open=undefined;save();render()}}},'💾 Salva log e segna fatto')));
  return w}
 
@@ -228,23 +323,23 @@ function rPrompts(v){
  S.prompts.forEach((x,i)=>{v.append(h('details',{class:'card'},h('summary',{},(x.id===S.active?'⭐ ':'')+x.n),
   h('textarea',{value:x.t,style:'min-height:220px',placeholder:'Testo. {{NOME}} crea un campo, {{LOG}} inserisce l’ultimo log.',on:{input:e=>{x.t=e.target.value;tc(x)}}}),
   h('div',{class:'gap'},h('button',{class:'btn pri sm',on:{click:()=>{S.active=x.id;save();tab='today';open='trainer';render()}}},'Usa oggi'),h('button',{class:'btn sm',on:{click:()=>copy(assemble(x))}},'Copia'),h('button',{class:'btn sm',on:{click:()=>{if(confirm('Eliminare questo prompt?')){rm('prompts',i);render()}}}},'Elimina'))))});
- v.append(h('div',{class:'card'},h('h2',{},'Nuovo prompt'),nm,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!nm.value.trim())return;S.prompts.unshift(mk({n:nm.value.trim(),t:'',vars:{}}));save();render()}}},'Aggiungi'),h('button',{class:'btn',on:{click:()=>{PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)){delete S.del[x.id];S.prompts.push({...x,c:T(),m:T(),vars:{}})}});save();render()}}},'Ripristina predefiniti'))));
+ v.append(h('div',{class:'card'},h('h2',{},'Nuovo prompt'),nm,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!nm.value.trim())return;S.prompts.unshift(mk({n:nm.value.trim(),t:'',vars:{}}));save();render()}}},'Aggiungi'),h('button',{class:'btn',on:{click:()=>{PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)){delete S.del[x.id];S.prompts.unshift({...x,c:T(),m:T(),vars:x.id==='pre-phd-v2'?{CORE_AREAS:'Topology, Functional Analysis, TDA'}:{}})}});save();render()}}},'Ripristina predefiniti'))));
  const lg=h('details',{class:'card'},h('summary',{},'Log salvati ('+S.logs.length+')'));
  S.logs.forEach((x,i)=>lg.append(h('div',{class:'row'},h('div',{class:'grow'},h('b',{},x.d),h('div',{class:'mu'},((S.prompts.find(y=>y.id===x.p)||{}).n||'')+' · '+x.t.slice(0,60).replace(/\n/g,' '))),h('button',{class:'btn sm',on:{click:()=>copy(x.t)}},'Copia'),h('button',{class:'btn sm',on:{click:()=>{if(confirm('Eliminare il log?')){rm('logs',i);render()}}}},'×'))));
  v.append(lg)}
 
 function rMore(v){
- v.append(h('div',{class:'card'},h('h2',{},'Modalità'),h('div',{class:'gap'},[['normal','Normale'],['crunch','Sessione esami'],['tda','Sprint TDA']].map(([k,l])=>h('button',{class:'btn grow'+(S.mode===k?' pri':''),on:{click:()=>{S.mode=k;S.budgets={...MODES[k]};save();render()}}},l))),h('div',{class:'mu',style:'margin-top:8px'},'Cambia i budget settimanali. In sessione esami usa il prompt “Exam crunch”.')));
+ v.append(h('div',{class:'card'},h('h2',{},'Modalità'),h('div',{class:'gap'},[['normal','Normale'],['crunch','Sessione esami'],['tda','Sprint Ricerca']].map(([k,l])=>h('button',{class:'btn grow'+(S.mode===k?' pri':''),on:{click:()=>{S.mode=k;S.budgets={...MODES[k]};save();render()}}},l))),h('div',{class:'mu',style:'margin-top:8px'},'Cambia i budget settimanali. In sessione esami usa il prompt “Exam crunch”.')));
  const bd=h('details',{class:'card'},h('summary',{},'Budget e limiti (ore)'));
  B.forEach(([k,l])=>bd.append(h('div',{class:'row'},h('div',{class:'grow'},l),h('input',{class:'n',type:'number',step:'0.25',min:'0',value:S.budgets[k],on:{change:e=>{S.budgets[k]=Math.max(0,+e.target.value||0);save()}}}))));
- [['studyCap','Limite studio al giorno'],['bizCap','Limite business al giorno']].forEach(([k,l])=>bd.append(h('div',{class:'row'},h('div',{class:'grow'},l),h('input',{class:'n',type:'number',step:'0.25',value:S[k],on:{change:e=>{S[k]=+e.target.value||0;save()}}}))));
+ [['studyCap','Limite studio al giorno (+25m grazia)'],['bizCap','Limite business al giorno']].forEach(([k,l])=>bd.append(h('div',{class:'row'},h('div',{class:'grow'},l),h('input',{class:'n',type:'number',step:'0.25',value:S[k],on:{change:e=>{S[k]=+e.target.value||0;save()}}}))));
  v.append(bd);
  const en=h('input',{placeholder:'Nome esame'}),ed=h('input',{type:'date'});
  const ex=h('details',{class:'card'},h('summary',{},'Esami'),en,ed,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!en.value||!ed.value)return;S.exams.unshift(mk({n:en.value,d:ed.value}));save();render()}}},'Aggiungi')));
  S.exams.forEach((e,i)=>ex.append(h('div',{class:'row'},h('div',{class:'grow'},e.n+' · '+e.d),h('button',{class:'btn sm',on:{click:()=>{rm('exams',i);render()}}},'×'))));v.append(ex);
  const mn=h('input',{class:'n',type:'number',min:'1',placeholder:'min'}),os=sel(B.map(x=>[x[0],x[1]]),'course',()=>{});
  v.append(h('details',{class:'card'},h('summary',{},'Hai dimenticato il timer?'),os,h('div',{class:'gap'},mn,h('button',{class:'btn pri',on:{click:()=>{const m=+mn.value;if(!m)return;S.sessions.push({b:os.value,s:T()-m*6e4,e:T()});save();status('aggiunto ✓')}}},'Aggiungi minuti'))));
- v.append(h('div',{class:'card'},h('h2',{},'Anki'),h('a',{class:'btn pri',href:'https://ankiweb.net/decks',target:'_blank',rel:'noopener'},'Apri AnkiWeb ↗'),h('div',{class:'mu',style:'margin-top:8px'},'Per creare schede usa il prompt “Schede Anki” nella scheda Prompt, poi importa il risultato in Anki.')));
+ v.append(h('div',{class:'card'},h('h2',{},'Anki'),h('a',{class:'btn pri',href:'https://ankiweb.net/decks',target:'_blank',rel:'noopener'},'Apri AnkiWeb ↗'),h('div',{class:'mu',style:'margin-top:8px'},'Per creare schede usa il prompt “Schede Anki” nella scheda Prompt, poi importa il file CSV/testo in Anki.')));
  const c=cfg(),tk=h('input',{type:'password',placeholder:'Token GitHub (solo permesso gist)',value:c.token||''}),gi=h('input',{placeholder:'ID gist (vuoto sul primo dispositivo)',value:c.gist||''});
  v.append(h('details',{class:'card'},h('summary',{},'Sincronizzazione dispositivi'),h('div',{class:'mu'},'Token classico GitHub con solo il permesso “gist”. Sul secondo dispositivo incolla lo stesso token e l’ID gist.'),h('div',{style:'margin-top:8px'},tk),h('div',{style:'margin-top:8px'},gi),
   h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{localStorage.setItem('st-sync',JSON.stringify({token:tk.value.trim(),gist:gi.value.trim()}));syncNow().then(()=>render())}}},'Salva e sincronizza'),h('button',{class:'btn',on:{click:()=>{localStorage.removeItem('st-sync');status('sync spento');render()}}},'Spegni')),
@@ -254,18 +349,27 @@ function rMore(v){
  v.append(h('div',{class:'mu',style:'text-align:center'},h('a',{href:'#',on:{click:e=>{e.preventDefault();S.tip=0;save();tab='today';render()}}},'Rivedi la guida iniziale')))}
 
 function update(){
- const n=T(),d0=dayStart(n),d1=d0+864e5,w0=wkStart(new Date()).getTime(),w1=w0+7*864e5,sT=gs('s',d0,d1),bT=gs('b',d0,d1);
- const bar=(id,pct,over)=>{const e=$('#'+id);if(!e)return;e.style.width=Math.min(100,pct)+'%';e.className=over?'over':''};
+ const n=T(),d0=dayStart(n),d1=d0+864e5,w0=wkStart(new Date()).getTime(),w1=w0+7*864e5,sT=gs('s',d0,d1),bT=gs('b',d0,d1),grace=25/60;
+ const bar=(id,pct,st)=>{const e=$('#'+id);if(!e)return;e.style.width=Math.min(100,pct)+'%';e.className=st||''};
  if(S.run){const s=(n-S.run.s)/1000,nm=B.find(x=>x[0]===S.run.b)[1];if($('#rc'))$('#rc').textContent=hms(s);document.title=hms(s)+' · '+nm}else document.title='Study';
- if($('#sTxt')){$('#sTxt').textContent='Studio oggi '+hm(sT)+' / '+S.studyCap+' h';bar('sBar',S.studyCap?sT/3600/S.studyCap*100:0,S.studyCap&&sT/3600>=S.studyCap);$('#bTxt').textContent='Business oggi '+hm(bT)+' / '+S.bizCap+' h';bar('bBar',S.bizCap?bT/3600/S.bizCap*100:0,S.bizCap&&bT/3600>=S.bizCap)}
+ if($('#sTxt')){
+   const hrs=sT/3600,st=S.studyCap?(hrs>=S.studyCap+grace?'over':hrs>=S.studyCap?'warn':''):'';
+   $('#sTxt').textContent='Studio oggi '+hm(sT)+' / '+S.studyCap+' h';bar('sBar',S.studyCap?hrs/S.studyCap*100:0,st);
+   $('#bTxt').textContent='Business oggi '+hm(bT)+' / '+S.bizCap+' h';bar('bBar',S.bizCap?bT/3600/S.bizCap*100:0,S.bizCap&&bT/3600>=S.bizCap?'over':'');
+ }
  STEPS.forEach(s=>{const e=$('#m_'+s.k);if(e)e.textContent=s.b?(S.run&&S.run.b===s.b?'in corso…':hm(secs(s.b,d0,d1))+' oggi'):'2 minuti'});
- B.forEach(([k])=>{const wt=secs(k,w0,w1),bu=S.budgets[k]||0,e=$('#t_'+k);if(e)e.textContent=hm(wt)+' / '+bu+' h';bar('w_'+k,bu?wt/3600/bu*100:(wt?100:0),bu?wt/3600>bu:wt>0)});
- let msg='';
- if(S.run){const g=B.find(x=>x[0]===S.run.b);
-  if(g[2]==='s'&&S.studyCap&&sT/3600>=S.studyCap)msg='Limite di studio di oggi raggiunto. Fermati e goditi il tempo libero.';
+ B.forEach(([k])=>{const wt=secs(k,w0,w1),bu=S.budgets[k]||0,e=$('#t_'+k);if(e)e.textContent=hm(wt)+' / '+bu+' h';bar('w_'+k,bu?wt/3600/bu*100:(wt?100:0),bu?wt/3600>bu?'over':'':wt>0?'over':'')});
+ let msg='',isWarn=false;
+ if(S.run){
+  const g=B.find(x=>x[0]===S.run.b),hrs=sT/3600;
+  if(g[2]==='s'&&S.studyCap){
+    if(hrs>=S.studyCap+grace)msg='Stop obbligatorio: usati anche i 25 min di grazia. Chiudi ora per consolidare.';
+    else if(hrs>=S.studyCap){msg='Limite di '+S.studyCap+'h raggiunto: hai 25 min di grazia per chiudere la dimostrazione in flow.';isWarn=true}
+  }
   else if(g[2]==='b'&&S.bizCap&&bT/3600>=S.bizCap)msg='Limite business di oggi raggiunto. Fermati qui.';
-  else if(secs(g[0],w0,w1)/3600>(S.budgets[g[0]]||0))msg='Hai superato il budget settimanale di '+g[1]+'.'}
- const a=$('#alert');a.replaceChildren();if(msg){a.append(h('div',{class:'alert'},msg));const key=dk(new Date())+msg;if(beeped!==key){beeped=key;beep()}}}
+  else if(secs(g[0],w0,w1)/3600>(S.budgets[g[0]]||0)){msg='Budget settimanale raggiunto per '+g[1]+'.';isWarn=true}
+ }
+ const a=$('#alert');a.replaceChildren();if(msg){a.append(h('div',{class:'alert'+(isWarn?' warn':'')},msg));const key=dk(new Date())+msg;if(beeped!==key){beeped=key;beep()}}}
 setInterval(update,1000);
 render();
 if(cfg().token)syncNow();
