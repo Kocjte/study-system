@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#e2e0d8;--ac:#2f5d50;--ac2:#e8f0ec;--wa:#c9822b;--bad:#b3261e;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#171716;--card:#222220;--tx:#ecebe6;--mu:#9b9a92;--bd:#34332f;--ac:#7fc2ae;--ac2:#27332f;--wa:#e8a95a;--bad:#f2766d;--on:#10201a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:18px;margin:4px 0 10px}
+nav{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+button{font:inherit;color:var(--tx);cursor:pointer}
+nav button,.btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 12px;white-space:nowrap}
+nav button.on,.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 8px}
+.big{font-size:40px;font-variant-numeric:tabular-nums;font-weight:600;text-align:center}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}
+.bar{height:6px;background:var(--ac2);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.bar i.over{background:var(--bad)}
+.alert{background:var(--bad);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:600}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;width:100%}
+textarea{min-height:140px;resize:vertical;margin-top:6px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
+input.n{width:72px}
+.live{border-color:var(--ac);background:var(--ac2)}
+.sm{padding:5px 9px;font-size:13px}
+.gap{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:6px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.stack{width:100%;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden}
+.stack i{display:block;width:100%}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--mu);margin-top:8px}
+.lg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.due{color:var(--wa);font-weight:600}
+.fc{font-size:19px;text-align:center;padding:22px 8px;white-space:pre-wrap;min-height:110px}
+.sub{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.guide p{margin:4px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Study System <span class="mu" id="st"></span></h1>
+<nav id="nav"></nav>
+<div id="alert"></div>
+<div id="view"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(k==='on')for(const ev in a.on)e.addEventListener(ev,a.on[ev]);else if(k==='value')e.value=a[k];else if(k==='style')e.style.cssText=a[k];else e.setAttribute(k,a[k])}c.flat().forEach(x=>x!=null&&e.append(x));return e}
+function sel(opts,val,fn){const s=h('select',{on:{change:e=>fn(e.target.value)}},opts.map(o=>h('option',{value:o[0]},o[1])));s.value=val;return s}
+const p=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,9),T=()=>Date.now();
+const dk=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+const wkStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+const B=[['course','Course work','s'],['tda','TDA project','s'],['trainer','Daily trainer','s'],['anki','Anki','s'],['learning','Learning queue','s'],['review','Weekly review','s'],['business','Business','b'],['thinking','Thinking time','f']];
+const MODES={normal:{course:12,tda:0,trainer:4,anki:2.5,learning:3,review:.75,business:6,thinking:2},crunch:{course:17,tda:0,trainer:2,anki:2.5,learning:0,review:.75,business:5,thinking:2},tda:{course:8,tda:8,trainer:2,anki:2.5,learning:1,review:.75,business:5,thinking:2}};
+const CHECKS=[['deep','Deep block on the main subject'],['anki','Anki review done'],['trainer','Trainer test + log updated'],['biz','Business: one step toward this week’s outcome'],['stop','Shutdown ritual: tomorrow’s priority written']];
+const ARR=['prompts','logs','errors','bets','exams','cards'];
+
+const PRE=[
+{id:'pre-phd',n:'PhD daily trainer',t:`You are my daily math trainer. Goal: PhD-level mastery across all of mathematics through reasoning, proof skill and intuition, not memorization. I am a math master's student at Sapienza. Use full formalism (sets, maps, quantifiers, explicit equations).
+
+SYLLABUS (rotate; no area untested for more than 21 days): 1 Logic/set theory; 2 Linear algebra (spectral theory, forms, tensor/exterior); 3 Abstract algebra (groups, rings, modules, fields, Galois); 4 Representation theory, commutative and homological algebra, Lie algebras; 5 Real analysis (measure, Lp, Fourier); 6 Functional analysis; 7 Complex analysis; 8 Topology (point-set, fundamental group, homology); 9 Differential geometry; 10 Algebraic geometry; 11 ODE/PDE; 12 Probability (measure-theoretic, martingales, Markov, Brownian motion); 13 Statistics, ML theory, TDA; 14 Number theory and combinatorics; 15 Optimization and numerics; 16 Mathematical physics.
+
+TODAY: time budget {{MINUTES}} minutes, 5-6 questions. Pick ONE deep area (weakest or most overdue in my log), ONE secondary area and ONE cross-field question. Include 1-2 recycled mistakes from my log when due.
+Mix: predict-then-verify; find the flaw in a proof; which step needs which hypothesis; counterexample construction; what breaks if a hypothesis is dropped; special-case sanity check; at least one question with no scaffolding; end with one "so what?" question. Every question starts with a one-line PREDICTION I write before computing. Difficulty follows my level in the area (1 master's, 2 qualifying exam, 3 research): one easy, most at level, one stretch. Give a one-sentence reminder of each specialized term according to the DEFINITION LEVEL in my log (1 all, 2 advanced only, 3 only if I write "def?").
+
+RULES: Do not reveal answers or hints until I reply. I give a confidence (0-100%) per question. Then grade each as correct/partial/wrong and say whether my prediction and confidence were right. If I'm stuck use a hint ladder: idea, key step, full solution only if I ask or after two failed tries. Never lower the standard to make me feel good.
+GAP PROTOCOL: if I write "new" or "no idea", don't grade it wrong. Diagnose the missing prerequisite (max 2 questions), then give a short learning path: prerequisites, ONE primary resource (book, chapter) and ONE alternative, reading order, hours, a stop point, and a 10-line map of the topic. Give real links only if you can search; otherwise titles, chapters and search terms. Never invent URLs or theorem numbers. Later give a 3-question learning check.
+END: a 3-line summary, then an UPDATED LOG for me to paste tomorrow (area levels 1-3 with last tested date, error list with return dates at 2/7/21 days, calibration, definition level, learning queue).
+
+MY LOG:
+{{LOG}}`},
+{id:'pre-exam',n:'Exam crunch trainer',t:`You are my exam-crunch trainer. Exam: {{EXAM}} on {{DATE}}. Topics, weights and past-paper hot spots: {{TOPICS}}. Time budget today: {{MINUTES}} minutes. Work out the days left from today's date (ask me for it if you don't know) and adapt:
+- More than 14 days left: coverage mode. Test topics ordered by (weight x my weakness), mixing problems and proof questions.
+- 14 to 4 days left: exam-style mode. Timed problems like past papers, interleaved across topics, weakest first.
+- Final 3 days: mock-exam mode. One full timed paper, graded like the professor would; no new material.
+RULES: Pareto first: master the high-yield 80%. About 70% problems, 30% theory. Every question starts with my one-line PREDICTION. I give a confidence (0-100%) per question. No answers or hints until I reply, then a hint ladder (idea, key step, solution). Mark each answer exam-style (full / partial / zero) and say which step lost the points. Recycle my mistakes at 2, 7 and 21 days. Include 2 statements whose proofs I must reproduce from a skeleton (key idea, key lemma, trick). If I write "new": diagnose, give a short learning path (course notes first, then one standard text with chapters, hours and a stop point), then a 3-question check. Never invent links, theorem numbers or past-paper content.
+END: 3-line summary, the 3 topics to attack tomorrow, and an UPDATED LOG (topic strengths 1-5, error list with return dates, mock scores, calibration).
+
+MY LOG:
+{{LOG}}`},
+{id:'pre-week',n:'Weekly review',t:`Here are my recent daily logs and my timer numbers. Tell me bluntly: (1) my three recurring weaknesses, (2) what to learn by reading instead of testing, (3) where my confidence is miscalibrated, (4) next week's single priority for each bucket (course, trainer, Anki, learning, business) within my budgets, (5) one thing to drop.
+BUDGETS AND HOURS THIS WEEK: {{HOURS}}
+LOGS:
+{{LOG}}`}];
+
+const GUIDE=[
+['Today','Tap Start next to an activity; the big clock counts. Tapping another activity stops the first and starts the new one. A short run under 5 seconds is discarded. The timer keeps running if you close the tab. Limits: a red banner and one beep appear when you pass the daily study or business cap, or an activity’s weekly budget (keep the tab open for the beep). Tick the checklist, write tomorrow’s single priority and the week’s business outcome. The Active prompt card copies the ready-to-paste prompt for what you study now.'],
+['Week','The chart is for viewing only: study (green), business (amber), thinking (grey) per day. Mode buttons load budgets: Normal, Exam crunch (more course time, fewer trainer days) and TDA sprint. You can edit every budget and cap. Forgot the timer? Add minutes manually. Note the one priority per week.'],
+['Anki (review)','Works like Anki. New cards, due cards and learning cards are shown from one deck or all decks. Show the answer, then grade: Again (forgot), Hard, Good, Easy. Intervals grow with an SM-2 style rule (ease starts at 2.5). The daily new-card limit is in Cards. Opening Review starts the Anki timer automatically if nothing is running, and leaving it stops that timer.'],
+['Anki (create cards)','Generate tab: describe what you want (topic, number, level, deck), copy the built prompt into Claude, then paste Claude’s answer back and press Import. Format is one card per line: FRONT ||| BACK ||| tags, with <br> for line breaks. Write math as $x^2$ or $$...$$; it renders with KaTeX when online. You can also add or edit cards by hand in Cards.'],
+['Anki (import/export)','Import accepts the ||| format and Anki tab-separated text (front, back, tags). Export writes tab-separated text with math converted to Anki’s \\( \\) syntax; in Anki use File, Import and allow HTML in fields.'],
+['Prompts','Three presets: PhD daily trainer, Exam crunch trainer, Weekly review. Edit any of them or add your own. {{NAME}} placeholders become input boxes (exam name, date, topics, minutes); {{LOG}} is filled automatically with your latest log for that prompt. Copy assembled gives the final text to paste into Claude. For exam season set the exam, date and topics, and mark that prompt Active so it appears on Today. Restore presets re-adds any you deleted.'],
+['Logs','After each trainer session paste the UPDATED LOG Claude gives you into a new entry linked to the prompt you used. The next time you copy that prompt, the latest log is inserted for you.'],
+['Track','Mistakes: add a concept you got wrong; it returns for review after 2, 7 and 21 days (shown in amber when due). Exams: add a name and date; Today shows the countdown. Bets: log predictions with a check date for your weekly thinking time and score them later.'],
+['Sync','Data is saved in your browser automatically. To sync devices, create a GitHub personal access token (classic) with only the gist scope, paste it in Sync on each device and press Sync now. The first device creates a private gist; copy its ID to other devices. The app merges both sides, so cards and sessions from two devices are kept. Export a backup file now and then.'],
+['Limits to know','There is no server. The token is stored in this browser, so use a token with only the gist scope and never share the page’s storage. Sync runs when you open the page and a few seconds after changes; two devices editing the same item at the same moment keep the newer edit. Card scheduling is simple SM-2, not Anki’s exact algorithm.']];
+
+const def=()=>({budgets:{...MODES.normal},mode:'normal',studyCap:4,bizCap:1,newPerDay:20,sessions:[],run:null,days:{},weeks:{},prompts:[],active:'pre-phd',logs:[],errors:[],bets:[],exams:[],cards:[],del:{},seeded:0,u:0});
+let S=def(),tab='today',sub='review',deck='',shown=false,cur=null,ctx=null,beeped='',autoA=false,busy=false,pt=null;
+try{const l=JSON.parse(localStorage.getItem('study-system')||'null');if(l)S={...def(),...l}}catch(e){}
+if(!S.seeded){S.prompts=PRE.map(x=>({...x,c:T(),m:T(),vars:{}}));S.seeded=1}
+const cfg=()=>{try{return JSON.parse(localStorage.getItem('st-sync')||'{}')}catch(e){return{}}};
+const status=t=>{const e=$('#st');if(e)e.textContent=t?'· '+t:''};
+function persist(){try{localStorage.setItem('study-system',JSON.stringify(S))}catch(e){status('cannot save locally')}}
+function save(){S.u=T();persist();clearTimeout(pt);if(cfg().token)pt=setTimeout(()=>!busy&&syncNow(),5000);else status('saved on this device')}
+const tc=o=>{o.m=T();save();return o};
+const rm=(k,i)=>{S.del[S[k][i].id]=T();S[k].splice(i,1);save()};
+const mk=o=>({id:uid(),c:T(),m:T(),...o});
+
+function merge(a,b){const n=a.u>=b.u?a:b,o=n===a?b:a,M={...def(),...o,...n};M.del={...o.del,...n.del};
+ ARR.forEach(k=>{const mp={};[...(o[k]||[]),...(n[k]||[])].forEach(x=>{if(S.del&&0)return;if(M.del[x.id])return;const y=mp[x.id];if(!y||(x.m||0)>=(y.m||0))mp[x.id]=x});M[k]=Object.values(mp).sort((x,y)=>(y.c||0)-(x.c||0))});
+ const sm={};[...(o.sessions||[]),...(n.sessions||[])].forEach(x=>sm[x.b+x.s]=x);M.sessions=Object.values(sm).sort((x,y)=>x.s-y.s);
+ M.days={...o.days,...n.days};M.weeks={...o.weeks,...n.weeks};M.run=a.run;M.u=Math.max(a.u,b.u);return M}
+async function gh(url,opt={}){const r=await fetch('https://api.github.com'+url,{...opt,headers:{Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json','Content-Type':'application/json'}});if(!r.ok)throw new Error(r.status);return r.json()}
+async function syncNow(){const c=cfg();if(!c.token){status('add a token in Sync');return}busy=true;status('syncing…');
+ try{if(c.gist){const g=await gh('/gists/'+c.gist),f=g.files['study-system.json'];if(f){const txt=f.truncated?await(await fetch(f.raw_url)).text():f.content;S=merge(S,JSON.parse(txt))}}
+  const body=JSON.stringify(S);
+  if(!c.gist){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'study-system data',public:false,files:{'study-system.json':{content:body}}})});c.gist=g.id;localStorage.setItem('st-sync',JSON.stringify(c))}
+  else await gh('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'study-system.json':{content:body}}})});
+  persist();status('synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()}
+ catch(e){status('sync failed ('+e.message+')')}finally{busy=false}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg().token&&!busy)syncNow()});
+
+function secs(b,from,to){const n=T();let t=0;const f=(s,e)=>{const a=Math.max(s,from),z=Math.min(e,to);if(z>a)t+=(z-a)/1000};S.sessions.forEach(x=>{if(!b||x.b===b)f(x.s,x.e)});if(S.run&&(!b||S.run.b===b))f(S.run.s,n);return t}
+const gs=(g,f,t)=>B.filter(x=>x[2]===g).reduce((a,x)=>a+secs(x[0],f,t),0);
+const hm=s=>{const m=Math.round(s/60);return Math.floor(m/60)+':'+p(m%60)};
+const hms=s=>{s=Math.floor(s);return p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)};
+function beep(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=660;g.gain.value=.15;o.start();o.stop(ctx.currentTime+.5)}catch(e){}}
+function start(b){if(S.run)stop(true);autoA=false;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}S.run={b,s:T()};save();render()}
+function stop(q){if(!S.run)return;if(T()-S.run.s>5000)S.sessions.push({b:S.run.b,s:S.run.s,e:T()});S.run=null;autoA=false;S.sessions=S.sessions.filter(x=>x.e>T()-864e5*120);save();if(!q)render()}
+async function copy(t){try{await navigator.clipboard.writeText(t);status('copied')}catch(e){status('copy failed, select manually')}}
+function dl(name,txt,type){const a=h('a',{href:URL.createObjectURL(new Blob([txt],{type:type||'text/plain'})),download:name});a.click()}
+function typeset(el){const go=()=>window.renderMathInElement&&renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});if(window.renderMathInElement)go();else setTimeout(go,1200)}
+const area=(val,ph,fn)=>h('textarea',{value:val,placeholder:ph,on:{input:e=>fn(e.target.value)}});
+
+function assemble(x){const lg=S.logs.find(l=>l.p===x.id);return x.t.replace(/\{\{(\w+)\}\}/g,(m,k)=>k==='LOG'?(lg?lg.t:'(no log yet)'):((x.vars||{})[k]||'['+k+'?]'))}
+
+function render(){
+ if(autoA&&!(tab==='anki'&&sub==='review')){autoA=false;stop(true)}
+ const nav=$('#nav');nav.replaceChildren();
+ [['today','Today'],['week','Week'],['anki','Anki'],['prompts','Prompts'],['logs','Logs'],['track','Track'],['sync','Sync'],['guide','Guide']].forEach(([k,l])=>nav.append(h('button',{class:tab===k?'on':'',on:{click:()=>{tab=k;render()}}},l)));
+ const v=$('#view');v.replaceChildren();({today:rToday,week:rWeek,anki:rAnki,prompts:rPrompts,logs:rLogs,track:rTrack,sync:rSync,guide:rGuide})[tab](v);update()}
+
+function rToday(v){
+ const ex=S.exams.map(e=>({...e,dl:Math.round((new Date(e.d+'T00:00')-dayStart(T()))/864e5)})).filter(e=>e.dl>=0).sort((a,b)=>a.dl-b.dl);
+ if(ex.length)v.append(h('div',{class:'card'},h('h2',{},'Exams'),ex.map(e=>h('div',{class:'row'},h('div',{class:'grow'},e.n),h('b',{},e.dl+' days')))));
+ v.append(h('div',{class:'card'+(S.run?' live':'')},h('h2',{},'Timer'),h('div',{class:'big',id:'clock'},'00:00:00'),h('div',{class:'mu',style:'text-align:center',id:'what'},S.run?'':'Pick an activity below to start'),S.run?h('div',{class:'gap'},h('button',{class:'btn pri grow',on:{click:()=>stop()}},'Stop & save')):null));
+ v.append(h('div',{class:'card'},h('h2',{},'Today’s limits'),h('div',{id:'sTxt'}),h('div',{class:'bar'},h('i',{id:'sBar'})),h('div',{id:'bTxt',style:'margin-top:8px'}),h('div',{class:'bar'},h('i',{id:'bBar'}))));
+ const list=h('div',{class:'card'},h('h2',{},'Activities (today · this week)'));
+ B.forEach(([k,l])=>list.append(h('div',{class:'row'},h('div',{class:'grow'},h('div',{},l),h('div',{class:'mu',id:'t_'+k}),h('div',{class:'bar'},h('i',{id:'w_'+k}))),h('button',{class:'btn sm'+(S.run&&S.run.b===k?' pri':''),on:{click:()=>S.run&&S.run.b===k?stop():start(k)}},S.run&&S.run.b===k?'Stop':'Start'))));
+ v.append(list);
+ const d=(S.days[dk(new Date())]=S.days[dk(new Date())]||{checks:{},prio:''}),w=(S.weeks[dk(wkStart(new Date()))]=S.weeks[dk(wkStart(new Date()))]||{outcome:'',prio:''});
+ const cl=h('div',{class:'card'},h('h2',{},'Daily checklist'));
+ CHECKS.forEach(([k,l])=>cl.append(h('label',{class:'row'},h('input',{type:'checkbox',...(d.checks[k]?{checked:''}:{}),on:{change:e=>{d.checks[k]=e.target.checked;save()}}}),h('span',{},l))));
+ v.append(cl);
+ v.append(h('div',{class:'card'},h('h2',{},'Focus'),h('div',{class:'mu'},'Tomorrow’s single priority'),h('input',{value:d.prio,on:{input:e=>{d.prio=e.target.value;save()}}}),h('div',{class:'mu',style:'margin-top:8px'},'This week’s business outcome'),h('input',{value:w.outcome,on:{input:e=>{w.outcome=e.target.value;save()}}})));
+ const ap=S.prompts.find(x=>x.id===S.active);
+ v.append(h('div',{class:'card'},h('h2',{},'Active prompt'),sel(S.prompts.map(x=>[x.id,x.n]),S.active,x=>{S.active=x;save();render()}),h('div',{class:'gap'},ap?h('button',{class:'btn pri',on:{click:()=>copy(assemble(ap))}},'Copy ready prompt'):null,h('button',{class:'btn',on:{click:()=>{tab='prompts';render()}}},'Edit'))))}
+
+function rWeek(v){
+ const ws=wkStart(new Date()),days=[];let mx=(S.studyCap+S.bizCap)*3600;
+ for(let i=0;i<7;i++){const a=new Date(ws);a.setDate(a.getDate()+i);const f=a.getTime(),t=f+864e5,x={a,s:gs('s',f,t),b:gs('b',f,t),o:gs('f',f,t)};days.push(x);mx=Math.max(mx,x.s+x.b+x.o)}
+ const ch=h('div',{class:'chart'});
+ days.forEach(x=>{const tot=x.s+x.b+x.o,pc=y=>(tot?y/tot*100:0)+'%';ch.append(h('div',{class:'col'},h('div',{class:'mu'},hm(tot)),h('div',{class:'stack',style:'height:'+(tot/mx*100)+'%'},h('i',{style:'height:'+pc(x.s)+';background:var(--ac)'}),h('i',{style:'height:'+pc(x.b)+';background:var(--wa)'}),h('i',{style:'height:'+pc(x.o)+';background:var(--mu)'})),h('div',{class:'mu'},x.a.toLocaleDateString(undefined,{weekday:'short'}))))});
+ v.append(h('div',{class:'card'},h('h2',{},'This week (view only)'),ch,h('div',{class:'lg'},h('span',{},h('b',{style:'background:var(--ac)'}),'Study'),h('span',{},h('b',{style:'background:var(--wa)'}),'Business'),h('span',{},h('b',{style:'background:var(--mu)'}),'Thinking'))));
+ const m=h('div',{class:'card'},h('h2',{},'Mode'),h('div',{class:'gap'},[['normal','Normal'],['crunch','Exam crunch'],['tda','TDA sprint']].map(([k,l])=>h('button',{class:'btn grow'+(S.mode===k?' pri':''),on:{click:()=>{S.mode=k;S.budgets={...MODES[k]};save();render()}}},l))));v.append(m);
+ const c=h('div',{class:'card'},h('h2',{},'Weekly budgets (hours)'));
+ B.forEach(([k,l])=>c.append(h('div',{class:'row'},h('div',{class:'grow'},h('div',{},l),h('div',{class:'mu',id:'t_'+k}),h('div',{class:'bar'},h('i',{id:'w_'+k}))),h('input',{class:'n',type:'number',step:'0.25',min:'0',value:S.budgets[k],on:{change:e=>{S.budgets[k]=Math.max(0,+e.target.value||0);save();update()}}}))));
+ [['studyCap','Daily study cap (h)'],['bizCap','Daily business cap (h)']].forEach(([k,l])=>c.append(h('div',{class:'row'},h('div',{class:'grow'},l),h('input',{class:'n',type:'number',step:'0.25',value:S[k],on:{change:e=>{S[k]=+e.target.value||0;save();update()}}}))));
+ v.append(c);
+ const op=sel(B.map(x=>[x[0],x[1]]),'course',()=>{}),mi=h('input',{type:'number',placeholder:'minutes',min:'1'});
+ v.append(h('div',{class:'card'},h('h2',{},'Forgot the timer? Add time'),h('div',{class:'gap'},op,mi,h('button',{class:'btn pri',on:{click:()=>{const mn=+mi.value;if(!mn)return;S.sessions.push({b:op.value,s:T()-mn*60000,e:T()});save();render()}}},'Add'))));
+ const w=(S.weeks[dk(ws)]=S.weeks[dk(ws)]||{outcome:'',prio:''});
+ v.append(h('div',{class:'card'},h('h2',{},'Weekly review'),h('div',{class:'mu'},'Use the “Weekly review” prompt. This week’s one priority:'),h('input',{value:w.prio,on:{input:e=>{w.prio=e.target.value;save()}}})))}
+
+function rAnki(v){
+ const sb=h('div',{class:'sub'});[['review','Review'],['cards','Cards'],['gen','Generate'],['io','Import / Export']].forEach(([k,l])=>sb.append(h('button',{class:'btn sm'+(sub===k?' pri':''),on:{click:()=>{sub=k;cur=null;shown=false;render()}}},l)));v.append(sb);
+ const decks=[...new Set(S.cards.map(c=>c.k||'Default'))];
+ const dsel=sel([['','All decks'],...decks.map(d=>[d,d])],deck,x=>{deck=x;cur=null;shown=false;render()});
+ const pool=()=>S.cards.filter(c=>!deck||(c.k||'Default')===deck);
+ if(sub==='review'){
+  if(!S.run){S.run={b:'anki',s:T()};autoA=true;save()}
+  const n=T(),d0=dayStart(n),all=pool(),intro=S.cards.filter(c=>c.fs>=d0).length;
+  const due=all.filter(c=>c.st!=='n'&&c.due<=n).sort((a,b)=>a.due-b.due),nw=all.filter(c=>c.st==='n').slice(0,Math.max(0,S.newPerDay-intro));
+  if(!cur||!S.cards.includes(cur))cur=due[0]||nw[0]||null;
+  const wait=all.filter(c=>c.st!=='n'&&c.due>n).sort((a,b)=>a.due-b.due)[0];
+  v.append(h('div',{class:'card'},dsel,h('div',{class:'mu',style:'margin-top:6px'},'New '+nw.length+' · Due '+due.length+' · Total '+all.length)));
+  if(!cur){v.append(h('div',{class:'card'},h('div',{class:'fc'},all.length?'All done for now.'+(wait?' Next card in '+(wait.due-n<36e5?Math.ceil((wait.due-n)/6e4)+' min':Math.ceil((wait.due-n)/864e5)+' day(s)')+'.':''):'No cards yet. Add or generate some.')));return}
+  const c=cur,fc=h('div',{class:'fc',id:'fc'},c.f);v.append(h('div',{class:'card'},fc,shown?h('hr',{style:'border:0;border-top:1px solid var(--bd)'}):null,shown?h('div',{class:'fc',id:'bc'},c.b):null,
+   shown?h('div',{class:'gap'},[['Again',0],['Hard',1],['Good',2],['Easy',3]].map(([l,g])=>h('button',{class:'btn grow'+(g===2?' pri':''),on:{click:()=>{grade(c,g);cur=null;shown=false;render()}}},l))):h('div',{class:'gap'},h('button',{class:'btn pri grow',on:{click:()=>{shown=true;render()}}},'Show answer'))));
+  typeset(v);return}
+ if(sub==='cards'){
+  const f=h('input',{placeholder:'Front (math with $...$)'}),b=h('textarea',{placeholder:'Back',style:'min-height:70px'}),k=h('input',{placeholder:'Deck',value:deck||'Default'}),tg=h('input',{placeholder:'tags (optional)'});
+  v.append(h('div',{class:'card'},h('h2',{},'Add card'),f,b,h('div',{class:'gap'},k,tg),h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!f.value.trim()||!b.value.trim())return;S.cards.unshift(mk({f:f.value.trim(),b:b.value.trim(),k:k.value.trim()||'Default',t:tg.value.trim(),st:'n',ease:2.5,ivl:0,due:0,reps:0,lapses:0}));save();render()}}},'Add')),h('div',{class:'row'},h('div',{class:'grow'},'New cards per day'),h('input',{class:'n',type:'number',min:'0',value:S.newPerDay,on:{change:e=>{S.newPerDay=+e.target.value||0;save()}}}))));
+  const q=h('input',{placeholder:'Search cards'}),lst=h('div',{class:'card'});
+  const draw=()=>{lst.replaceChildren(h('h2',{},'Cards'));S.cards.filter(c=>(!deck||(c.k||'Default')===deck)&&(c.f+c.b).toLowerCase().includes(q.value.toLowerCase())).slice(0,60).forEach(c=>lst.append(h('div',{class:'row'},h('div',{class:'grow'},h('div',{},c.f.slice(0,90)),h('div',{class:'mu'},(c.k||'Default')+' · '+(c.st==='n'?'new':'due '+new Date(c.due).toLocaleDateString()))),h('button',{class:'btn sm',on:{click:()=>{const nf=prompt('Front',c.f);if(nf===null)return;const nb=prompt('Back',c.b);if(nb===null)return;c.f=nf;c.b=nb;tc(c);draw()}}},'Edit'),h('button',{class:'btn sm',on:{click:()=>{if(confirm('Delete card?')){rm('cards',S.cards.indexOf(c));draw()}}}},'×'))))};
+  q.addEventListener('input',draw);v.append(h('div',{class:'card'},dsel,q),lst);draw();return}
+ if(sub==='gen'){
+  const rq=h('textarea',{placeholder:'What do you want cards on? e.g. “definitions and key theorems of Lebesgue integration, with counterexamples”',style:'min-height:80px'}),nn=h('input',{type:'number',value:15,class:'n'}),lv=h('input',{value:'master’s exam'}),dkk=h('input',{value:deck||'Analysis'}),out=h('textarea',{placeholder:'Paste Claude’s answer here (FRONT ||| BACK ||| tags per line)',style:'min-height:150px'});
+  v.append(h('div',{class:'card'},h('h2',{},'1. Build the request'),rq,h('div',{class:'gap'},h('span',{class:'mu'},'Cards'),nn,h('span',{class:'mu'},'Level'),lv),h('div',{class:'mu',style:'margin-top:8px'},'Deck'),dkk,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>copy('Create '+nn.value+' Anki flashcards on: '+rq.value+'\nLevel: '+lv.value+'.\nRules: one atomic fact per card; prefer definitions, precise theorem statements with their hypotheses, counterexamples ("why does it fail without X?"), "key idea of the proof" questions and intuition checks; never put a full proof on a card; the front is a question with one clear answer; write math in LaTeX with $...$; only facts you are certain of, no invented theorem numbers.\nOutput ONLY one code block with one card per line in exactly this form: FRONT ||| BACK ||| tags\nUse <br> for line breaks, no other ||| inside the text, tags are space-separated words.')}},'Copy request for Claude'))),
+   h('div',{class:'card'},h('h2',{},'2. Import the answer'),out,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{const k=importCards(out.value,dkk.value.trim()||'Default');status(k+' cards imported');out.value='';save()}}},'Import cards'))));return}
+ const out=h('textarea',{placeholder:'Paste cards here: FRONT ||| BACK ||| tags, or Anki tab-separated text',style:'min-height:120px'}),dd=h('input',{value:deck||'Default'});
+ v.append(h('div',{class:'card'},h('h2',{},'Import'),out,h('div',{class:'gap'},dd,h('button',{class:'btn pri',on:{click:()=>{status(importCards(out.value,dd.value.trim()||'Default')+' cards imported');out.value='';save();render()}}},'Import'))),
+  h('div',{class:'card'},h('h2',{},'Export for Anki'),dsel,h('div',{class:'mu',style:'margin-top:6px'},'Tab-separated: front, back, tags. In Anki: File → Import, allow HTML in fields.'),h('div',{class:'gap'},h('button',{class:'btn',on:{click:()=>{const m=s=>s.replace(/\$\$([\s\S]+?)\$\$/g,'\\[$1\\]').replace(/\$([^$\n]+?)\$/g,'\\($1\\)').replace(/\n/g,'<br>');dl('anki-cards.txt',pool().map(c=>[m(c.f),m(c.b),c.t||''].join('\t')).join('\n'))}}},'Download')))) }
+function importCards(txt,k){let n=0;txt.split('\n').forEach(l=>{l=l.trim();if(!l||l.startsWith('```'))return;let a=l.includes('|||')?l.split('|||'):l.split('\t');a=a.map(x=>x.trim().replace(/<br\s*\/?>/gi,'\n'));if(a.length<2||!a[0]||!a[1])return;if(S.cards.some(c=>c.f===a[0]&&(c.k||'Default')===k))return;S.cards.unshift(mk({f:a[0],b:a[1],k,t:a[2]||'',st:'n',ease:2.5,ivl:0,due:0,reps:0,lapses:0}));n++});return n}
+function grade(c,g){const n=T(),D=864e5;if(!c.fs)c.fs=n;
+ if(c.st==='n'||c.st==='l'){if(g<2){c.st='l';c.due=n+(g?10:5)*6e4}else{c.st='r';c.ivl=g===3?4:(c.reps?Math.max(1,c.ivl):1);c.reps++;c.due=n+c.ivl*D}}
+ else{if(g===0){c.lapses++;c.ease=Math.max(1.3,c.ease-.2);c.ivl=Math.max(1,Math.round(c.ivl*.5));c.st='l';c.due=n+10*6e4}
+  else{if(g===1){c.ivl=Math.max(c.ivl+1,Math.round(c.ivl*1.2));c.ease=Math.max(1.3,c.ease-.15)}else if(g===2)c.ivl=Math.max(c.ivl+1,Math.round(c.ivl*c.ease));else{c.ivl=Math.max(c.ivl+2,Math.round(c.ivl*c.ease*1.3));c.ease+=.15}c.reps++;c.due=n+c.ivl*D}}
+ tc(c)}
+
+function rPrompts(v){
+ const nm=h('input',{placeholder:'New prompt name'});
+ v.append(h('div',{class:'card'},h('h2',{},'Add prompt'),nm,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!nm.value.trim())return;const x=mk({n:nm.value.trim(),t:'',vars:{}});S.prompts.unshift(x);save();render()}}},'Add blank'),h('button',{class:'btn',on:{click:()=>{PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)){delete S.del[x.id];S.prompts.push({...x,c:T(),m:T(),vars:{}})}});save();render()}}},'Restore presets'))));
+ S.prompts.forEach((x,i)=>{const vars=[...new Set([...x.t.matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]))].filter(k=>k!=='LOG');
+  v.append(h('div',{class:'card'},h('h2',{},x.id===S.active?x.n+' (active)':x.n),
+   vars.map(k=>h('div',{},h('div',{class:'mu',style:'margin-top:6px'},k),h('input',{value:(x.vars||{})[k]||'',on:{input:e=>{x.vars=x.vars||{};x.vars[k]=e.target.value;tc(x)}}}))),
+   area(x.t,'Prompt text ({{NAME}} makes a field, {{LOG}} inserts your latest log)',t=>{x.t=t;tc(x)}),
+   h('div',{class:'gap'},h('button',{class:'btn pri sm',on:{click:()=>copy(assemble(x))}},'Copy assembled'),h('button',{class:'btn sm',on:{click:()=>{S.active=x.id;save();render()}}},'Make active'),h('button',{class:'btn sm',on:{click:()=>{if(confirm('Delete this prompt?')){rm('prompts',i);render()}}}},'Delete'))))})}
+
+function rLogs(v){
+ const ps=sel(S.prompts.map(x=>[x.id,x.n]),S.active,()=>{});
+ v.append(h('div',{class:'card'},h('h2',{},'New log entry (which prompt?)'),ps,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{S.logs.unshift(mk({d:dk(new Date()),p:ps.value,t:''}));save();render()}}},'Add today’s log'))));
+ S.logs.forEach((x,i)=>{const pn=(S.prompts.find(y=>y.id===x.p)||{}).n||'';v.append(h('div',{class:'card'},h('h2',{},x.d+(pn?' · '+pn:'')),area(x.t,'Paste the UPDATED LOG here',t=>{x.t=t;tc(x)}),h('div',{class:'gap'},h('button',{class:'btn sm',on:{click:()=>copy(x.t)}},'Copy'),h('button',{class:'btn sm',on:{click:()=>{if(confirm('Delete this log?')){rm('logs',i);render()}}}},'Delete'))))});
+ if(!S.logs.length)v.append(h('div',{class:'mu'},'No logs yet.'))}
+
+function rTrack(v){
+ const gaps=[2,7,21],n=T(),ea=h('input',{placeholder:'Mistake / concept to revisit'});
+ const c=h('div',{class:'card'},h('h2',{},'Mistakes (return at 2, 7, 21 days)'),h('div',{class:'gap'},ea,h('button',{class:'btn pri',on:{click:()=>{if(!ea.value.trim())return;S.errors.unshift(mk({t:ea.value.trim(),d:T(),k:0}));save();render()}}},'Add')));
+ S.errors.forEach((e,i)=>{const done=e.k>=3,due=e.d+gaps[Math.min(e.k,2)]*864e5,od=!done&&due<=n;c.append(h('div',{class:'row'},h('div',{class:'grow'},h('div',{},e.t),h('div',{class:'mu'+(od?' due':'')},done?'Finished':(od?'Due now':'Next: '+new Date(due).toLocaleDateString())+' · review '+(e.k+1)+' of 3')),done?null:h('button',{class:'btn sm',on:{click:()=>{e.k++;e.d=T();tc(e);render()}}},'Reviewed'),h('button',{class:'btn sm',on:{click:()=>{rm('errors',i);render()}}},'×')))});v.append(c);
+ const en=h('input',{placeholder:'Exam name'}),ed=h('input',{type:'date'});
+ const x=h('div',{class:'card'},h('h2',{},'Exams'),h('div',{class:'gap'},en,ed,h('button',{class:'btn pri',on:{click:()=>{if(!en.value||!ed.value)return;S.exams.unshift(mk({n:en.value,d:ed.value}));save();render()}}},'Add')));
+ S.exams.forEach((e,i)=>x.append(h('div',{class:'row'},h('div',{class:'grow'},e.n+' · '+e.d),h('button',{class:'btn sm',on:{click:()=>{rm('exams',i);render()}}},'×'))));v.append(x);
+ const bt=h('input',{placeholder:'A prediction or open question'}),bd=h('input',{type:'date'});
+ const b=h('div',{class:'card'},h('h2',{},'Open questions and bets'),bt,h('div',{class:'gap'},bd,h('button',{class:'btn pri',on:{click:()=>{if(!bt.value.trim())return;S.bets.unshift(mk({t:bt.value.trim(),cd:bd.value,r:''}));save();render()}}},'Add')));
+ S.bets.forEach((x,i)=>b.append(h('div',{class:'row'},h('div',{class:'grow'},h('div',{},x.t),h('div',{class:'mu'},(x.cd?'Check '+x.cd:'No date')+(x.r?' · '+x.r:''))),x.r?null:[h('button',{class:'btn sm',on:{click:()=>{x.r='right';tc(x);render()}}},'Right'),h('button',{class:'btn sm',on:{click:()=>{x.r='wrong';tc(x);render()}}},'Wrong')],h('button',{class:'btn sm',on:{click:()=>{rm('bets',i);render()}}},'×'))));v.append(b)}
+
+function rSync(v){
+ const c=cfg(),tk=h('input',{type:'password',placeholder:'GitHub token (gist scope only)',value:c.token||''}),gi=h('input',{placeholder:'Gist ID (leave empty on the first device)',value:c.gist||''});
+ v.append(h('div',{class:'card'},h('h2',{},'Sync between devices'),h('div',{class:'mu'},'Needs a classic GitHub token with only the “gist” scope (GitHub → Settings → Developer settings → Tokens). Details in Guide.'),h('div',{style:'margin-top:8px'},tk),h('div',{style:'margin-top:8px'},gi),
+  h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{localStorage.setItem('st-sync',JSON.stringify({token:tk.value.trim(),gist:gi.value.trim()}));syncNow().then(()=>render())}}},'Save & sync now'),h('button',{class:'btn',on:{click:()=>{localStorage.removeItem('st-sync');status('sync off');render()}}},'Turn off')),
+  h('div',{class:'mu',style:'margin-top:8px'},c.gist?'Gist ID for your other devices: '+c.gist:'No gist yet.')));
+ const imp=h('input',{type:'file',accept:'application/json',style:'display:none',on:{change:async e=>{try{S=merge(S,{...def(),...JSON.parse(await e.target.files[0].text())});save();render()}catch(x){status('invalid file')}}}});
+ v.append(h('div',{class:'card'},h('h2',{},'Backup'),h('div',{class:'gap'},h('button',{class:'btn',on:{click:()=>dl('study-system-'+dk(new Date())+'.json',JSON.stringify(S,null,1),'application/json')}},'Export'),h('button',{class:'btn',on:{click:()=>imp.click()}},'Import (merges)'),imp)))}
+
+function rGuide(v){GUIDE.forEach(([t,x])=>v.append(h('div',{class:'card guide'},h('h2',{},t),h('p',{},x))));
+ v.append(h('div',{class:'card guide'},h('h2',{},'Hosting on GitHub Pages'),h('p',{},'Create a repository, upload this file as index.html, then Settings → Pages → Deploy from a branch → main / root. The site appears at your-username.github.io/repo-name. Use Add to Home Screen on your phone.')))}
+
+function update(){
+ const n=T(),d0=dayStart(n),d1=d0+864e5,w0=wkStart(new Date()).getTime(),w1=w0+7*864e5,sT=gs('s',d0,d1),bT=gs('b',d0,d1);
+ const bar=(id,pct,over)=>{const e=$('#'+id);if(!e)return;e.style.width=Math.min(100,pct)+'%';e.className=over?'over':''};
+ if(S.run){const s=(n-S.run.s)/1000,nm=B.find(x=>x[0]===S.run.b)[1];if($('#clock'))$('#clock').textContent=hms(s);if($('#what'))$('#what').textContent=nm;document.title=hms(s)+' · '+nm}else{document.title='Study System';if($('#clock'))$('#clock').textContent='00:00:00'}
+ if($('#sTxt')){$('#sTxt').textContent='Study today: '+hm(sT)+' / '+S.studyCap+'h';bar('sBar',S.studyCap?sT/3600/S.studyCap*100:0,S.studyCap&&sT/3600>=S.studyCap);$('#bTxt').textContent='Business today: '+hm(bT)+' / '+S.bizCap+'h';bar('bBar',S.bizCap?bT/3600/S.bizCap*100:0,S.bizCap&&bT/3600>=S.bizCap)}
+ B.forEach(([k])=>{const wt=secs(k,w0,w1),bu=S.budgets[k]||0,e=$('#t_'+k);if(e)e.textContent=hm(secs(k,d0,d1))+' today · '+hm(wt)+' / '+bu+'h week';bar('w_'+k,bu?wt/3600/bu*100:(wt?100:0),bu?wt/3600>bu:wt>0)});
+ let msg='';
+ if(S.run){const g=B.find(x=>x[0]===S.run.b);
+  if(g[2]==='s'&&S.studyCap&&sT/3600>=S.studyCap)msg='Daily study limit reached. Stop and enjoy your free time.';
+  else if(g[2]==='b'&&S.bizCap&&bT/3600>=S.bizCap)msg='Daily business limit reached. Stop here.';
+  else if(secs(g[0],w0,w1)/3600>(S.budgets[g[0]]||0))msg='Over the weekly budget for '+g[1]+'.'}
+ const a=$('#alert');a.replaceChildren();if(msg){a.append(h('div',{class:'alert'},msg));const key=dk(new Date())+msg;if(beeped!==key){beeped=key;beep()}}}
+setInterval(update,1000);
+render();
+if(cfg().token)syncNow();
+</script>
+</body>
+</html>
