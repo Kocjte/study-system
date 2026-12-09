@@ -106,6 +106,8 @@ const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 
 const SUB_COLS=['#6366f1','#0ea5e9','#10b981','#a855f7','#ec4899','#f59e0b'];
 const WDAYS=[[1,'Lun'],[2,'Mar'],[3,'Mer'],[4,'Gio'],[5,'Ven'],[6,'Sab'],[0,'Dom']];
+const DAY_ORDER=[1,2,3,4,5,6,0];
+const sortDays=arr=>[...new Set(arr||[])].sort((a,b)=>DAY_ORDER.indexOf(a)-DAY_ORDER.indexOf(b));
 
 const B=[
   ['course','Studio profondo (Core)','s'],
@@ -180,6 +182,36 @@ Output: SOLO un blocco di codice, una scheda per riga nella forma  fronte;retro 
 
 const def=()=>({budgets:{...MODES.normal},mode:'normal',studyCap:4,bizCap:1,sessions:[],run:null,days:{},weeks:{},prompts:[],active:'pre-phd-v2',logs:[],errors:[],bets:[],exams:[],cards:[],subjects:[],diary:[],deepMode:'deep',activeSub:'',del:{},tip:0,u:0});
 let S=def(),tab='today',open=undefined,guide=false,diaryFilter='all',ctx=null,beeped='',busy=false,pt=null;
+
+function dedupeDays(){
+  const used=new Set();
+  let changed=false;
+  S.subjects.forEach(sub=>{
+    const clean=[];
+    sortDays(sub.days).forEach(d=>{
+      if(!used.has(d)){used.add(d);clean.push(d)}
+      else changed=true;
+    });
+    sub.days=clean;
+  });
+  if(changed){
+    const free=[1,2,3,4,5,6].filter(d=>!used.has(d));
+    const needy=S.subjects.filter(s=>!s.days.length);
+    const pool=needy.length?needy:S.subjects;
+    if(pool.length)free.forEach((d,i)=>pool[i%pool.length].days.push(d));
+    S.subjects.forEach(s=>{s.days=sortDays(s.days);s.m=T()});
+  }
+  return changed;
+}
+
+function rebalanceDays(){
+  if(!S.subjects.length)return;
+  const poolDays=[1,2,3,4,5,6];
+  S.subjects.forEach(s=>s.days=[]);
+  poolDays.forEach((dow,i)=>S.subjects[i%S.subjects.length].days.push(dow));
+  S.subjects.forEach(s=>{s.days=sortDays(s.days);s.m=T()});
+}
+
 const rawSaved=localStorage.getItem('study-system');
 try{const l=JSON.parse(rawSaved||'null');if(l)S={...def(),...l}}catch(e){}
 if(!rawSaved && !S.subjects.length){
@@ -187,6 +219,8 @@ if(!rawSaved && !S.subjects.length){
     {id:'sub-1',name:'Analisi Funzionale & PDE',color:'#6366f1',weight:1,days:[1,3,5],deadline:'',c:T(),m:T()},
     {id:'sub-2',name:'Topologia & TDA',color:'#0ea5e9',weight:1,days:[2,4,6],deadline:'',c:T(),m:T()}
   ];
+}else if(dedupeDays()){
+  try{localStorage.setItem('study-system',JSON.stringify(S))}catch(e){}
 }
 PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)&&!S.del[x.id])S.prompts.unshift({...x,c:T(),m:T(),vars:x.id==='pre-phd-v2'?{CORE_AREAS:'Functional Analysis, PDE, Topology, TDA'}:{}})});
 if(!S.prompts.some(y=>y.id===S.active))S.active=S.prompts[0]?.id||'pre-phd-v2';
@@ -209,7 +243,7 @@ function merge(a,b){
 }
 async function gh(url,opt={}){const r=await fetch('https://api.github.com'+url,{...opt,headers:{Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json','Content-Type':'application/json'}});if(!r.ok)throw new Error(r.status);return r.json()}
 async function syncNow(){const c=cfg();if(!c.token){status('aggiungi token in Altro');return}busy=true;status('sync…');
- try{if(c.gist){const g=await gh('/gists/'+c.gist),f=g.files['study-system.json'];if(f){const txt=f.truncated?await(await fetch(f.raw_url)).text():f.content;S=merge(S,JSON.parse(txt))}}
+ try{if(c.gist){const g=await gh('/gists/'+c.gist),f=g.files['study-system.json'];if(f){const txt=f.truncated?await(await fetch(f.raw_url)).text():f.content;S=merge(S,JSON.parse(txt));dedupeDays()}}
   const body=JSON.stringify(S);
   if(!c.gist){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'study-system data',public:false,files:{'study-system.json':{content:body}}})});c.gist=g.id;localStorage.setItem('st-sync',JSON.stringify(c))}
   else await gh('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'study-system.json':{content:body}}})});
@@ -242,7 +276,7 @@ function autoSplit(){
   if(!S.subjects.length)return {pool,items:[],byDay:{}};
   const items=S.subjects.map(sub=>{
     const dCount=(sub.days||[]).length;
-    const slots=(dCount>0?dCount:1)*(sub.weight||1);
+    const slots=dCount*(sub.weight||1);
     return {...sub,slots,targetHrs:0};
   });
   const totSlots=items.reduce((a,x)=>a+x.slots,0);
@@ -295,7 +329,7 @@ function renderGuide(){
       h('li',{},h('b',{},'1. Studio profondo (1 materia/giorno):'),' Usa ',h('i',{},'Teorema / Argomento chiave'),' per dimostrare a libro chiuso e cacciare le ipotesi; passa a ',h('i',{},'Nuovo capitolo'),' quando parti da zero e devi prima costruire definizioni ed esempi giocattolo. Annota sempre cosa hai fatto nel Diario.'),
       h('li',{},h('b',{},'2. Prova giornaliera (LLM):'),' Copia il prompt, risolvi le 2–3 domande ',h('b',{},'su carta e penna'),' dichiarando previsione e confidenza (0–100%), fatti sfidare dall’AI e salva qui il LOG aggiornato.'),
       h('li',{},h('b',{},'3. Anki (20–30 min):'),' Solo definizioni, ipotesi esatte, controesempi e idea-chiave in 1 frase. Mai dimostrazioni intere.'),
-      h('li',{},h('b',{},'4. Ripartizione Settimanale:'),' Nella scheda Settimana configuri le materie e i giorni: l’app divide automaticamente il monte ore e assegna la materia del giorno.'),
+      h('li',{},h('b',{},'4. Ripartizione Settimanale:'),' Nella scheda Settimana configuri le materie e i giorni (1 materia al giorno, senza sovrapposizioni): l’app divide automaticamente il monte ore.'),
       h('li',{},h('b',{},'5. Regola dello stop:'),' Hai 4h di studio + 25 min di grazia se stai chiudendo una dimostrazione in flow. Poi fermati e scrivi il punto esatto di ripartenza.')
     )
   ));
@@ -457,8 +491,11 @@ function rWeek(v){
 
  // 1. RIPARTIZIONE AUTOMATICA MATERIE
  const planCard=h('div',{class:'card'},
-   h('h2',{},'Ripartizione automatica materie ('+sp.pool+'h studio/sett)'),
-   S.subjects.length?h('div',{class:'mu'},'Rotazione consigliata (1 materia al giorno per massima profondità):'):h('div',{class:'mu'},'Nessuna materia configurata: aggiungile sotto per attivare la ripartizione automatica.')
+   h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px'},
+     h('h2',{style:'margin:0'},'Ripartizione materie ('+sp.pool+'h/sett)'),
+     S.subjects.length>1?h('button',{class:'btn sm',on:{click:()=>{rebalanceDays();save();render()}}},'⚖️ Ripartisci'):null
+   ),
+   S.subjects.length?h('div',{class:'mu'},'1 materia al giorno per massima profondità (zero sovrapposizioni):'):h('div',{class:'mu'},'Nessuna materia configurata: aggiungile sotto per attivare la ripartizione automatica.')
  );
  if(S.subjects.length){
    const grid=h('div',{class:'wkgrid'});
@@ -476,13 +513,14 @@ function rWeek(v){
  const sn=h('input',{placeholder:'Nuova materia (es. Geometria Differenziale)'});
  const sd=h('input',{type:'date'});
  cfgDet.append(
-   h('div',{class:'mu',style:'margin-bottom:6px'},'Tocca i giorni della settimana in cui studiare ciascuna materia: le ore si ripartiscono in automatico.'),
+   h('div',{class:'mu',style:'margin-bottom:6px'},'Tocca un giorno per assegnarlo a quella materia (si sposta in automatico per evitare sovrapposizioni).'),
    S.subjects.map((sub,idx)=>{
+     const itemInfo=sp.items.find(x=>x.id===sub.id);
      const row=h('div',{style:'padding:8px 0;border-top:1px solid var(--bd)'});
      row.append(
        h('div',{style:'display:flex;align-items:center;gap:8px'},
          h('span',{style:'width:12px;height:12px;border-radius:4px;background:'+sub.color+';flex:none'}),
-         h('b',{class:'grow'},sub.name),
+         h('div',{class:'grow'},h('b',{},sub.name),h('span',{class:'mu'},' · '+(itemInfo?itemInfo.targetHrs:0)+'h/sett')),
          h('input',{type:'date',value:sub.deadline||'',style:'width:142px;min-height:34px;padding:4px 8px;font-size:13px',on:{change:e=>{sub.deadline=e.target.value;tc(sub);render()}}}),
          h('button',{class:'btn sm',on:{click:()=>{if(confirm('Eliminare materia?')){rm('subjects',idx);render()}}}},'×')
        ),
@@ -491,7 +529,13 @@ function rWeek(v){
            const on=(sub.days||[]).includes(dow);
            return h('button',{class:'dpill'+(on?' on':''),on:{click:()=>{
              sub.days=sub.days||[];
-             if(on)sub.days=sub.days.filter(x=>x!==dow);else sub.days.push(dow);
+             if(on){
+               sub.days=sub.days.filter(x=>x!==dow);
+             }else{
+               S.subjects.forEach(other=>{if(other.id!==sub.id)other.days=(other.days||[]).filter(x=>x!==dow)});
+               sub.days.push(dow);
+               sub.days=sortDays(sub.days);
+             }
              tc(sub);render();
            }}},lbl[0]);
          })
@@ -505,7 +549,18 @@ function rWeek(v){
      h('button',{class:'btn pri sm',on:{click:()=>{
        if(!sn.value.trim())return;
        const col=SUB_COLS[S.subjects.length%SUB_COLS.length];
-       S.subjects.push(mk({name:sn.value.trim(),color:col,weight:1,days:[1,3,5],deadline:sd.value||''}));
+       const used=new Set(S.subjects.flatMap(x=>x.days||[]));
+       const free=[1,2,3,4,5,6].filter(d=>!used.has(d));
+       const newSub=mk({name:sn.value.trim(),color:col,weight:1,days:[],deadline:sd.value||''});
+       S.subjects.push(newSub);
+       if(!used.size){
+         newSub.days=[1,3,5];
+       }else if(free.length){
+         const fair=Math.max(1,Math.floor(6/S.subjects.length));
+         newSub.days=sortDays(free.slice(0,fair));
+       }else{
+         rebalanceDays();
+       }
        save();render();
      }}},'+ Aggiungi')
    )
@@ -602,7 +657,7 @@ function rMore(v){
  v.append(h('details',{class:'card'},h('summary',{},'Sincronizzazione dispositivi'),h('div',{class:'mu'},'Token classico GitHub con solo il permesso “gist”. Sul secondo dispositivo incolla lo stesso token e l’ID gist.'),h('div',{style:'margin-top:8px'},tk),h('div',{style:'margin-top:8px'},gi),
   h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{localStorage.setItem('st-sync',JSON.stringify({token:tk.value.trim(),gist:gi.value.trim()}));syncNow().then(()=>render())}}},'Salva e sincronizza'),h('button',{class:'btn',on:{click:()=>{localStorage.removeItem('st-sync');status('sync spento');render()}}},'Spegni')),
   h('div',{class:'mu',style:'margin-top:8px'},c.gist?'ID gist per gli altri dispositivi: '+c.gist:'Nessun gist ancora.')));
- const imp=h('input',{type:'file',accept:'application/json',style:'display:none',on:{change:async e=>{try{S=merge(S,{...def(),...JSON.parse(await e.target.files[0].text())});save();render()}catch(x){status('file non valido')}}}});
+ const imp=h('input',{type:'file',accept:'application/json',style:'display:none',on:{change:async e=>{try{S=merge(S,{...def(),...JSON.parse(await e.target.files[0].text())});dedupeDays();save();render()}catch(x){status('file non valido')}}}});
  v.append(h('details',{class:'card'},h('summary',{},'Backup'),h('div',{class:'gap'},h('button',{class:'btn',on:{click:()=>dl('study-'+dk(new Date())+'.json',JSON.stringify(S,null,1),'application/json')}},'Esporta'),h('button',{class:'btn',on:{click:()=>imp.click()}},'Importa'),imp)));
  v.append(h('div',{class:'mu',style:'text-align:center'},h('a',{href:'#',on:{click:e=>{e.preventDefault();S.tip=0;save();tab='today';render()}}},'Rivedi la guida iniziale')))}
 
