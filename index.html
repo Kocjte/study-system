@@ -21,7 +21,7 @@ button,a.btn{font:inherit;color:var(--tx);cursor:pointer;text-decoration:none}
 .tabs button.on{color:var(--pri);font-weight:700;background:color-mix(in srgb,var(--pri) 12%,transparent)}
 .hd{background:linear-gradient(135deg,#6366f1,#a855f7 60%,#ec4899);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
 .hd .hl{font-size:22px;font-weight:700;margin:2px 0 8px}
-.hd .m{opacity:.92;font-size:14px;margin-top:6px}
+.hd .m{opacity:.94;font-size:14px;margin-top:6px}
 .dots{display:flex;gap:6px}.dots i{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.3)}.dots i.on{background:#fff}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:var(--sh)}
 .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 8px}
@@ -41,7 +41,7 @@ button,a.btn{font:inherit;color:var(--tx);cursor:pointer;text-decoration:none}
 .bar i.warn{background:var(--wa)}
 .bar i.over{background:var(--bad)}
 input,textarea,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;width:100%;min-height:44px}
-textarea{min-height:110px;resize:vertical;margin-top:6px}
+textarea{min-height:92px;resize:vertical;margin-top:6px}
 input.n{width:84px}
 pre.pbox{white-space:pre-wrap;word-break:break-word;max-height:210px;overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;font:12.5px/1.4 ui-monospace,Menlo,monospace;margin:8px 0}
 .run{display:none;position:sticky;top:0;z-index:7;align-items:center;gap:10px;background:var(--tx);color:var(--bg);border-radius:14px;padding:8px 10px 8px 14px;margin-bottom:10px}
@@ -54,6 +54,19 @@ pre.pbox{white-space:pre-wrap;word-break:break-word;max-height:210px;overflow:au
 .reentry{border-left:5px solid var(--wa);background:color-mix(in srgb,var(--wa) 10%,var(--card))}
 .guide ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--tx)}
 .guide li{margin-bottom:6px}
+.proto{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:8px 0}
+.proto ol{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.proto li{margin-bottom:4px}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);font-size:13px;font-weight:600;padding:6px 8px}
+.seg button.on{background:var(--pri);color:#fff;border-color:transparent}
+.wkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.wkday{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px 4px;text-align:center;font-size:11.5px;min-height:66px;display:flex;flex-direction:column;justify-content:space-between}
+.wkday.td{border:2px solid var(--pri)}
+.wkday b{display:block;font-size:11px;color:var(--mu);text-transform:uppercase}
+.pill{display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:600;color:#fff;line-height:1.25;word-break:break-word}
+.dpill{min-width:34px;min-height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-size:12px;font-weight:600;padding:0}
+.dpill.on{background:var(--pri);color:#fff;border-color:transparent}
 .chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:6px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
 .stack{width:100%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}
@@ -87,12 +100,16 @@ function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(
 function sel(opts,val,fn){const s=h('select',{on:{change:e=>fn(e.target.value)}},opts.map(o=>h('option',{value:o[0]},o[1])));s.value=val;return s}
 const p=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,9),T=()=>Date.now();
 const dk=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+const fmtIt=ds=>new Date(ds+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'short'});
 const wkStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 
+const SUB_COLS=['#6366f1','#0ea5e9','#10b981','#a855f7','#ec4899','#f59e0b'];
+const WDAYS=[[1,'Lun'],[2,'Mar'],[3,'Mer'],[4,'Gio'],[5,'Ven'],[6,'Sab'],[0,'Dom']];
+
 const B=[
   ['course','Studio profondo (Core)','s'],
-  ['tda','Progetto / Ricerca (TDA)','s'],
+  ['tda','Progetto / Ricerca','s'],
   ['trainer','Prova giornaliera (LLM)','s'],
   ['anki','Anki (Ritenzione)','s'],
   ['learning','Argomenti nuovi (Breadth)','s'],
@@ -106,13 +123,13 @@ const MODES={
   crunch:{course:18,tda:0,trainer:2,anki:2.5,learning:0,review:.75,business:4,thinking:1.5},
   tda:{course:8,tda:10,trainer:2.5,anki:2.5,learning:1,review:1,business:5,thinking:1.5}
 };
-const ARR=['prompts','logs','errors','bets','exams','cards'];
+const ARR=['prompts','logs','errors','bets','exams','cards','subjects','diary'];
 const STEPS=[
-  {k:'deep',b:'course',ic:'📘',c:'#6366f1',t:'Studio profondo (Core)',d:'Una sola materia principale. Prima prova a risolvere o dimostrare su carta (20–30 min), poi leggi la teoria per colmare i buchi. Blocchi da 50–90 min, telefono lontano.'},
+  {k:'deep',b:'course',ic:'📘',c:'#6366f1',t:'Studio profondo (Core)',d:'Una sola materia al giorno. Scegli sotto se stai attaccando un teorema importante o iniziando un capitolo nuovo da zero.'},
   {k:'trainer',b:'trainer',ic:'🧠',c:'#a855f7',t:'Prova giornaliera (80/20)',d:'2–3 domande profonde su carta (80% aree Core, 20% Breadth). Scrivi previsione + confidenza, poi incolla qui il LOG aggiornato.'},
   {k:'anki',b:'anki',ic:'🗂️',c:'#0ea5e9',t:'Anki',d:'Ripasso delle schede in scadenza (20–30 min max). Se sei indietro dopo una pausa, non recuperare tutto insieme: rispetta il tetto giornaliero.'},
   {k:'biz',b:'business',ic:'🚀',c:'#f59e0b',t:'Business',d:'Un solo passo concreto verso l’obiettivo della settimana, con timer separato.'},
-  {k:'stop',b:null,ic:'🌙',c:'#64748b',t:'Chiusura',d:'Scrivi l’esatto punto da cui ripartire domani (pagina, teorema o problema) e fermati: il cervello consolida nel sonno.'}
+  {k:'stop',b:null,ic:'🌙',c:'#64748b',t:'Chiusura',d:'Scrivi l’esatto punto da cui ripartire la prossima volta (pagina, teorema o esercizio) e fermati: il cervello consolida nel sonno.'}
 ];
 const LLMS=[['Claude','https://claude.ai/new'],['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/']];
 
@@ -161,10 +178,17 @@ Regole: una sola informazione atomica per scheda; preferisci definizioni precise
 Output: SOLO un blocco di codice, una scheda per riga nella forma  fronte;retro  (separatore punto e virgola, nessun altro punto e virgola nel testo, usa <br> per andare a capo).`}
 ];
 
-const def=()=>({budgets:{...MODES.normal},mode:'normal',studyCap:4,bizCap:1,sessions:[],run:null,days:{},weeks:{},prompts:[],active:'pre-phd-v2',logs:[],errors:[],bets:[],exams:[],cards:[],del:{},tip:0,u:0});
-let S=def(),tab='today',open=undefined,guide=false,ctx=null,beeped='',busy=false,pt=null;
-try{const l=JSON.parse(localStorage.getItem('study-system')||'null');if(l)S={...def(),...l}}catch(e){}
-PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)&&!S.del[x.id])S.prompts.unshift({...x,c:T(),m:T(),vars:x.id==='pre-phd-v2'?{CORE_AREAS:'Topology, Functional Analysis, TDA'}:{}})});
+const def=()=>({budgets:{...MODES.normal},mode:'normal',studyCap:4,bizCap:1,sessions:[],run:null,days:{},weeks:{},prompts:[],active:'pre-phd-v2',logs:[],errors:[],bets:[],exams:[],cards:[],subjects:[],diary:[],deepMode:'deep',activeSub:'',del:{},tip:0,u:0});
+let S=def(),tab='today',open=undefined,guide=false,diaryFilter='all',ctx=null,beeped='',busy=false,pt=null;
+const rawSaved=localStorage.getItem('study-system');
+try{const l=JSON.parse(rawSaved||'null');if(l)S={...def(),...l}}catch(e){}
+if(!rawSaved && !S.subjects.length){
+  S.subjects=[
+    {id:'sub-1',name:'Analisi Funzionale & PDE',color:'#6366f1',weight:1,days:[1,3,5],deadline:'',c:T(),m:T()},
+    {id:'sub-2',name:'Topologia & TDA',color:'#0ea5e9',weight:1,days:[2,4,6],deadline:'',c:T(),m:T()}
+  ];
+}
+PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)&&!S.del[x.id])S.prompts.unshift({...x,c:T(),m:T(),vars:x.id==='pre-phd-v2'?{CORE_AREAS:'Functional Analysis, PDE, Topology, TDA'}:{}})});
 if(!S.prompts.some(y=>y.id===S.active))S.active=S.prompts[0]?.id||'pre-phd-v2';
 
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('st-sync')||'{}')}catch(e){return{}}};
@@ -194,17 +218,52 @@ async function syncNow(){const c=cfg();if(!c.token){status('aggiungi token in Al
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg().token&&!busy)syncNow()});
 
 function secs(b,from,to){const n=T();let t=0;const f=(s,e)=>{const a=Math.max(s,from),z=Math.min(e,to);if(z>a)t+=(z-a)/1000};S.sessions.forEach(x=>{if(!b||x.b===b)f(x.s,x.e)});if(S.run&&(!b||S.run.b===b))f(S.run.s,n);return t}
+function subSecs(subId,from,to){
+  const n=T();let t=0;
+  const f=(s,e)=>{const a=Math.max(s,from),z=Math.min(e,to);if(z>a)t+=(z-a)/1000};
+  S.sessions.forEach(x=>{if(x.subId===subId)f(x.s,x.e)});
+  if(S.run&&S.run.subId===subId)f(S.run.s,n);
+  return t;
+}
 const gs=(g,f,t)=>B.filter(x=>x[2]===g).reduce((a,x)=>a+secs(x[0],f,t),0);
 const hm=s=>{const m=Math.round(s/60);return Math.floor(m/60)+':'+p(m%60)};
 const hms=s=>{s=Math.floor(s);return p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)};
 function beep(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=660;g.gain.value=.15;o.start();o.stop(ctx.currentTime+.5)}catch(e){}}
-function start(b){if(S.run)stop(true);try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}S.run={b,s:T()};save();render()}
-function stop(q){if(!S.run)return;if(T()-S.run.s>5000)S.sessions.push({b:S.run.b,s:S.run.s,e:T()});S.run=null;S.sessions=S.sessions.filter(x=>x.e>T()-864e5*120);save();if(!q)render()}
+function start(b,subId){if(S.run)stop(true);try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}S.run={b,s:T(),subId:subId||''};save();render()}
+function stop(q){if(!S.run)return;if(T()-S.run.s>5000)S.sessions.push({b:S.run.b,s:S.run.s,e:T(),...(S.run.subId?{subId:S.run.subId}:{})});S.run=null;S.sessions=S.sessions.filter(x=>x.e>T()-864e5*180);save();if(!q)render()}
 function finish(b){stop(true);const st=STEPS.find(x=>x.b===b&&x.k!=='trainer');if(st){dayObj().checks[st.k]=true;open=undefined}save();render()}
 async function copy(t){try{await navigator.clipboard.writeText(t);status('copiato ✓')}catch(e){status('copia non riuscita')}}
 function dl(name,txt,type){h('a',{href:URL.createObjectURL(new Blob([txt],{type:type||'text/plain'})),download:name}).click()}
 const dayObj=()=>(S.days[dk(new Date())]=S.days[dk(new Date())]||{checks:{},prio:''});
 const weekObj=()=>(S.weeks[dk(wkStart(new Date()))]=S.weeks[dk(wkStart(new Date()))]||{outcome:'',prio:''});
+
+function autoSplit(){
+  const pool=(S.budgets.course||0)+(S.budgets.tda||0);
+  if(!S.subjects.length)return {pool,items:[],byDay:{}};
+  const items=S.subjects.map(sub=>{
+    const dCount=(sub.days||[]).length;
+    const slots=(dCount>0?dCount:1)*(sub.weight||1);
+    return {...sub,slots,targetHrs:0};
+  });
+  const totSlots=items.reduce((a,x)=>a+x.slots,0);
+  items.forEach(x=>x.targetHrs=totSlots?+(pool*(x.slots/totSlots)).toFixed(2):0);
+  const byDay={0:[],1:[],2:[],3:[],4:[],5:[],6:[]};
+  items.forEach(x=>(x.days||[]).forEach(d=>byDay[d].push(x)));
+  return {pool,items,byDay};
+}
+function todaysSub(){
+  if(!S.subjects.length)return null;
+  const dow=new Date().getDay(),w0=wkStart(new Date()).getTime(),w1=w0+7*864e5;
+  const scheduled=S.subjects.filter(x=>(x.days||[]).includes(dow));
+  if(scheduled.length===1)return scheduled[0];
+  if(scheduled.length>1)return scheduled.slice().sort((a,b)=>subSecs(a.id,w0,w1)-subSecs(b.id,w0,w1))[0];
+  const sp=autoSplit();
+  return sp.items.slice().sort((a,b)=>(b.targetHrs*3600-subSecs(b.id,w0,w1))-(a.targetHrs*3600-subSecs(a.id,w0,w1)))[0];
+}
+function currentSub(){
+  if(!S.subjects.length)return null;
+  return S.subjects.find(x=>x.id===S.activeSub)||todaysSub()||S.subjects[0];
+}
 
 function lastPrio(){
   const td=dk(new Date());
@@ -233,11 +292,11 @@ function renderGuide(){
   gb.append(h('div',{class:'card guide'},
     h('div',{style:'display:flex;justify-content:space-between;align-items:center'},h('h2',{style:'margin:0'},'🧭 Mappa del sistema (leggi in 30 sec)'),h('button',{class:'btn sm',on:{click:()=>{guide=false;render()}}},'Chiudi')),
     h('ul',{},
-      h('li',{},h('b',{},'1. Studio profondo (Core):'),' Dedicato alle tue 2–3 aree di specializzazione. Prima sbatti la testa sui problemi su carta (20–30 min), poi studi la teoria. Mai lettura passiva.'),
-      h('li',{},h('b',{},'2. Prova giornaliera (LLM):'),' Copia il prompt, risolvi le 2–3 domande ',h('b',{},'su carta e penna'),' dichiarando previsione e confidenza (0–100%), fatti sfidare dall’AI e infine incolla qui il LOG aggiornato.'),
+      h('li',{},h('b',{},'1. Studio profondo (1 materia/giorno):'),' Usa ',h('i',{},'Teorema / Argomento chiave'),' per dimostrare a libro chiuso e cacciare le ipotesi; passa a ',h('i',{},'Nuovo capitolo'),' quando parti da zero e devi prima costruire definizioni ed esempi giocattolo. Annota sempre cosa hai fatto nel Diario.'),
+      h('li',{},h('b',{},'2. Prova giornaliera (LLM):'),' Copia il prompt, risolvi le 2–3 domande ',h('b',{},'su carta e penna'),' dichiarando previsione e confidenza (0–100%), fatti sfidare dall’AI e salva qui il LOG aggiornato.'),
       h('li',{},h('b',{},'3. Anki (20–30 min):'),' Solo definizioni, ipotesi esatte, controesempi e idea-chiave in 1 frase. Mai dimostrazioni intere.'),
-      h('li',{},h('b',{},'4. Attività secondarie (in basso):'),' Usa ',h('i',{},'Argomenti nuovi'),' per esplorare aree fuori dal tuo Core (20% Breadth) e ',h('i',{},'Revisione settimanale'),' la domenica (45–60 min) con il prompt "Weekly review".'),
-      h('li',{},h('b',{},'5. Regola dello stop:'),' Hai 4h di studio + 25 min di grazia se stai chiudendo una dimostrazione in flow. Poi fermati e scrivi l’esatto punto di ripartenza per la prossima volta.')
+      h('li',{},h('b',{},'4. Ripartizione Settimanale:'),' Nella scheda Settimana configuri le materie e i giorni: l’app divide automaticamente il monte ore e assegna la materia del giorno.'),
+      h('li',{},h('b',{},'5. Regola dello stop:'),' Hai 4h di studio + 25 min di grazia se stai chiudendo una dimostrazione in flow. Poi fermati e scrivi il punto esatto di ripartenza.')
     )
   ));
 }
@@ -246,16 +305,17 @@ function render(){
  const nav=$('#nav');nav.replaceChildren();
  [['today','📅','Oggi'],['week','📊','Settimana'],['prompts','🧠','Prompt'],['more','⚙️','Altro']].forEach(([k,i,l])=>nav.append(h('button',{class:tab===k?'on':'',on:{click:()=>{tab=k;render();scrollTo(0,0)}}},h('span',{},i),l)));
  renderGuide();renderRun();const v=$('#view');v.replaceChildren();({today:rToday,week:rWeek,prompts:rPrompts,more:rMore})[tab](v);update()}
-function renderRun(){const r=$('#run');r.replaceChildren();if(!S.run){r.style.display='none';return}r.style.display='flex';const nm=B.find(x=>x[0]===S.run.b)[1];r.append(h('span',{class:'dot'}),h('div',{class:'grow'},h('b',{},nm),h('span',{id:'rc',class:'tm'})),h('button',{class:'btn sm',on:{click:()=>finish(S.run.b)}},'■ Stop'))}
+function renderRun(){const r=$('#run');r.replaceChildren();if(!S.run){r.style.display='none';return}r.style.display='flex';const bnm=B.find(x=>x[0]===S.run.b)[1];const snm=S.run.subId?(S.subjects.find(x=>x.id===S.run.subId)||{}).name:'';r.append(h('span',{class:'dot'}),h('div',{class:'grow'},h('b',{},bnm+(snm?' · '+snm:'')),h('span',{id:'rc',class:'tm'})),h('button',{class:'btn sm',on:{click:()=>finish(S.run.b)}},'■ Stop'))}
 
 function rToday(v){
  const d=dayObj(),n=STEPS.filter(s=>d.checks[s.k]).length,nk=(STEPS.find(s=>!d.checks[s.k])||{}).k,o=open===undefined?nk:open;
- const lp=lastPrio(),abs=daysAbsent(),d0=dayStart(T()),sToday=gs('s',d0,d0+864e5);
+ const lp=lastPrio(),abs=daysAbsent(),d0=dayStart(T()),sToday=gs('s',d0,d0+864e5),tSub=todaysSub();
  const ex=S.exams.map(e=>({...e,dl:Math.round((new Date(e.d+'T00:00')-d0)/864e5)})).filter(e=>e.dl>=0).sort((a,b)=>a.dl-b.dl);
  v.append(h('div',{class:'hd'},
    h('div',{class:'m'},new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})),
    h('div',{class:'hl'},n===STEPS.length?'Giornata completata 🎉':n?'Bene: '+n+' di '+STEPS.length+' fatti':'Iniziamo: 5 passi'),
    h('div',{class:'dots'},STEPS.map(s=>h('i',{class:d.checks[s.k]?'on':''}))),
+   tSub?h('div',{class:'m'},'📘 Materia assegnata oggi: '+tSub.name):null,
    lp?h('div',{class:'m'},'🎯 Riprendi da ('+lp.d+'): '+lp.p):null,
    ex.length?h('div',{class:'m'},'⏳ '+ex.slice(0,2).map(e=>e.n+' tra '+e.dl+' g').join(' · ')):null));
 
@@ -263,23 +323,24 @@ function rToday(v){
    v.append(h('div',{class:'card reentry'},
      h('b',{},'👋 Bentornato dopo '+abs+' giorni di pausa'),
      h('p',{class:'mu',style:'margin:6px 0'},'Protocollo ripartenza anti-panico: (1) Non cercare di recuperare le ore perse. (2) Fai 45 min leggeri su Studio profondo. (3) Il Trainer LLM attiverà in automatico una sessione di riscaldamento. (4) Limita Anki a max 20 min.'),
-     h('button',{class:'btn pri sm',on:{click:()=>start('course')}},'▶ Avvia 45 min di riscaldamento')
+     h('button',{class:'btn pri sm',on:{click:()=>start('course',currentSub()?.id)}},'▶ Avvia 45 min di riscaldamento')
    ));
  }
 
- if(!S.tip)v.append(h('div',{class:'card'},h('b',{},'Come funziona'),h('p',{class:'mu'},'Segui i 5 passi in ordine: tocca quello evidenziato, avvia il timer e lavora su carta. Se non apri l’app per un po’, tocca "? Metodo" in alto per rivedere la mappa.'),h('button',{class:'btn pri',on:{click:()=>{S.tip=1;save();render()}}},'Ok, ho capito')));
+ if(!S.tip)v.append(h('div',{class:'card'},h('b',{},'Come funziona'),h('p',{class:'mu'},'Segui i 5 passi in ordine: tocca quello evidenziato, avvia il timer e lavora su carta. Nella scheda Settimana puoi impostare le materie per la ripartizione automatica.'),h('button',{class:'btn pri',on:{click:()=>{S.tip=1;save();render()}}},'Ok, ho capito')));
  v.append(h('div',{class:'card'},h('div',{id:'sTxt',class:'mu'}),h('div',{class:'bar'},h('i',{id:'sBar'})),h('div',{id:'bTxt',class:'mu',style:'margin-top:8px'}),h('div',{class:'bar'},h('i',{id:'bBar'}))));
  STEPS.forEach(s=>{const dn=!!d.checks[s.k],exp=o===s.k;
   const el=h('div',{class:'step'+(dn?' done':'')+(s.k===nk?' next':''),style:'--c:'+s.c},
    h('div',{class:'sh',on:{click:()=>{open=exp?'':s.k;render()}}},h('span',{class:'ic'},dn?'✓':s.ic),h('div',{class:'grow'},h('b',{},s.t),h('div',{class:'mu',id:'m_'+s.k})),h('span',{class:'mu'},exp?'▲':'▼')));
   if(exp)el.append(body(s,d,dn));v.append(el)});
  const os=sel(OTHER.map(k=>[k,B.find(x=>x[0]===k)[1]]),'learning',()=>{});
- v.append(h('details',{class:'card'},h('summary',{},'Altra attività (Breadth, Revisione, TDA…)'),
+ v.append(h('details',{class:'card'},h('summary',{},'Altra attività (Breadth, Revisione, Ricerca…)'),
    h('div',{class:'mu',style:'margin-bottom:8px'},'Usa "Argomenti nuovi" per il 20% fuori dal tuo Core e "Revisione settimanale" la domenica.'),
-   os,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>start(os.value)}},'▶ Avvia timer'))))}
+   os,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>start(os.value,os.value==='tda'?currentSub()?.id:'')}},'▶ Avvia timer'))))}
 
 function body(s,d,dn){
  const b=h('div',{class:'sb'});
+ if(s.k==='deep')return deepBlock(b,d,dn);
  if(s.k==='trainer')b.append(trainerBlock(d));else b.append(h('p',{},s.d));
  const run=S.run&&S.run.b===s.b;
  if(s.k==='anki')b.append(h('a',{class:'btn',href:'https://ankiweb.net/decks',target:'_blank',rel:'noopener'},'Apri Anki ↗'));
@@ -293,6 +354,88 @@ function body(s,d,dn){
    g.append(s.b?mn:null,h('button',{class:'btn',on:{click:()=>{const m=+mn.value;if(s.b&&m>0)S.sessions.push({b:s.b,s:T()-m*6e4,e:T()});d.checks[s.k]=true;open=undefined;save();render()}}},s.b?'Fatto senza timer':'Fatto'))}
  }
  b.append(g);return b}
+
+function deepBlock(b,d,dn){
+ const sub=currentSub(),d0=dayStart(T()),d1=d0+864e5;
+ if(S.subjects.length){
+   b.append(h('div',{class:'mu',style:'margin-bottom:4px'},'Materia di oggi (auto-assegnata o modificabile):'),
+     sel(S.subjects.map(x=>[x.id,x.name]),sub.id,id=>{S.activeSub=id;save();render()}));
+ }else{
+   b.append(h('div',{class:'mu',style:'margin-bottom:6px'},'Suggerimento: aggiungi le tue materie nella scheda Settimana per la ripartizione automatica.'));
+ }
+
+ const isNew=S.deepMode==='new';
+ b.append(h('div',{class:'seg'},
+   h('button',{class:!isNew?'on':'',on:{click:()=>{S.deepMode='deep';save();render()}}},'🔥 Teorema / Argomento chiave'),
+   h('button',{class:isNew?'on':'',on:{click:()=>{S.deepMode='new';save();render()}}},'🆕 Nuovo capitolo (Zero basi)')
+ ));
+
+ if(!isNew){
+   b.append(h('div',{class:'proto'},
+     h('b',{style:'font-size:13px'},'Metodo Attacco al buio (libro chiuso al 70%):'),
+     h('ol',{},
+       h('li',{},h('b',{},'15m Richiamo a freddo:'),' riscrivi definizioni, enunciati e ipotesi di ieri senza guardare.'),
+       h('li',{},h('b',{},'25m Attacco al buio:'),' leggi solo l’enunciato del nuovo teorema/problema e prova a dimostrarlo su carta.'),
+       h('li',{},h('b',{},'55m Ricostruzione & Ipotesi:'),' spezza la dimostrazione, riscrivila a libro chiuso e trova cosa crolla togliendo ogni ipotesi.'),
+       h('li',{},h('b',{},'15m Estrazione:'),' estrai controesempi per Anki e compila il diario qui sotto.')
+     )
+   ));
+ }else{
+   b.append(h('div',{class:'proto'},
+     h('b',{style:'font-size:13px'},'Metodo Nuovo Capitolo (costruzione basi senza frustrazione):'),
+     h('ol',{},
+       h('li',{},h('b',{},'20m Mappa & Definizioni:'),' leggi solo le definizioni e costruisci 2–3 esempi giocattolo (e non-esempi) su carta.'),
+       h('li',{},h('b',{},'30m Enunciati & Filo logico:'),' leggi gli enunciati dei teoremi principali e verificali sui tuoi esempi, senza bloccarti sulle dimostrazioni lunghe.'),
+       h('li',{},h('b',{},'45m Prime verifiche guidate:'),' risolvi esercizi base sulle definizioni o ricostruisci un lemma breve a piccoli passi.'),
+       h('li',{},h('b',{},'15m Estrazione:'),' annota le nuove definizioni per Anki e compila il diario qui sotto.')
+     )
+   ));
+ }
+
+ const diaryInp=h('input',{placeholder:'Diario: cosa hai studiato oggi? (es. Operatore traccia su spazi di Sobolev)'});
+ const saveDiary=(minsOverride)=>{
+   const txt=diaryInp.value.trim();
+   if(!txt)return false;
+   const mins=minsOverride!=null?minsOverride:Math.round(secs('course',d0,d1)/60);
+   S.diary.unshift(mk({
+     d:dk(new Date()),
+     ts:T(),
+     subId:sub?sub.id:'',
+     subName:sub?sub.name:'Generale',
+     mode:S.deepMode||'deep',
+     mins,
+     note:txt
+   }));
+   diaryInp.value='';
+   return true;
+ };
+ b.append(
+   h('div',{class:'mu',style:'margin-top:8px'},'Diario Studio Profondo ('+fmtIt(dk(new Date()))+')'),
+   h('div',{class:'gap',style:'margin-top:4px'},
+     h('div',{class:'grow'},diaryInp),
+     h('button',{class:'btn sm',on:{click:()=>{if(!saveDiary()){status('scrivi prima una nota');return}save();status('diario salvato ✓');render()}}},'📝 Salva')
+   )
+ );
+
+ const recent=S.diary.slice(0,2);
+ if(recent.length){
+   b.append(h('div',{class:'mu',style:'margin-top:8px;font-size:12.5px'},
+     recent.map(x=>h('div',{style:'margin-top:3px'},'• ',h('b',{},fmtIt(x.d)),' [',x.subName,']: ',x.note))
+   ));
+ }
+
+ const run=S.run&&S.run.b==='course';
+ const g=h('div',{class:'gap',style:'margin-top:10px'});
+ if(dn)g.append(h('button',{class:'btn',on:{click:()=>{d.checks.deep=false;open='deep';save();render()}}},'Annulla “fatto”'));
+ else{
+   if(run)g.append(h('button',{class:'btn pri',on:{click:()=>{const totM=Math.round((secs('course',d0,d1))/60);saveDiary(totM);finish('course')}}},'■ Stop e fatto'));
+   else g.append(h('button',{class:'btn pri',on:{click:()=>start('course',sub?sub.id:'')}},'▶ Avvia timer'));
+   const mn=h('input',{class:'n',type:'number',min:'1',placeholder:'min'});
+   g.append(mn,h('button',{class:'btn',on:{click:()=>{const m=+mn.value;if(m>0)S.sessions.push({b:'course',s:T()-m*6e4,e:T(),...(sub?{subId:sub.id}:{})});saveDiary(m>0?m:Math.round(secs('course',d0,d1)/60));d.checks.deep=true;open=undefined;save();render()}}},'Fatto senza timer'));
+ }
+ b.append(g);
+ return b;
+}
 
 function trainerBlock(d){
  const w=h('div',{});const x=S.prompts.find(y=>y.id===S.active)||S.prompts[0];
@@ -309,22 +452,137 @@ function trainerBlock(d){
  return w}
 
 function rWeek(v){
- const ws=wkStart(new Date()),days=[];let mx=(S.studyCap+S.bizCap)*3600;
+ const ws=wkStart(new Date()),w0=ws.getTime(),w1=w0+7*864e5,tdDow=new Date().getDay();
+ const sp=autoSplit();
+
+ // 1. RIPARTIZIONE AUTOMATICA MATERIE
+ const planCard=h('div',{class:'card'},
+   h('h2',{},'Ripartizione automatica materie ('+sp.pool+'h studio/sett)'),
+   S.subjects.length?h('div',{class:'mu'},'Rotazione consigliata (1 materia al giorno per massima profondità):'):h('div',{class:'mu'},'Nessuna materia configurata: aggiungile sotto per attivare la ripartizione automatica.')
+ );
+ if(S.subjects.length){
+   const grid=h('div',{class:'wkgrid'});
+   WDAYS.forEach(([dow,lbl])=>{
+     const list=sp.byDay[dow]||[];
+     grid.append(h('div',{class:'wkday'+(dow===tdDow?' td':'')},
+       h('b',{},lbl),
+       list.length?h('div',{},list.map(x=>h('div',{class:'pill',style:'background:'+x.color+';margin-top:3px'},x.name.slice(0,12)))):h('span',{class:'mu',style:'font-size:11px'},dow===0?'Rev.':'Libero')
+     ));
+   });
+   planCard.append(grid);
+ }
+
+ const cfgDet=h('details',{style:'margin-top:10px;margin-bottom:0'},h('summary',{},'⚙️ Configura materie, giorni e date obiettivo'));
+ const sn=h('input',{placeholder:'Nuova materia (es. Geometria Differenziale)'});
+ const sd=h('input',{type:'date'});
+ cfgDet.append(
+   h('div',{class:'mu',style:'margin-bottom:6px'},'Tocca i giorni della settimana in cui studiare ciascuna materia: le ore si ripartiscono in automatico.'),
+   S.subjects.map((sub,idx)=>{
+     const row=h('div',{style:'padding:8px 0;border-top:1px solid var(--bd)'});
+     row.append(
+       h('div',{style:'display:flex;align-items:center;gap:8px'},
+         h('span',{style:'width:12px;height:12px;border-radius:4px;background:'+sub.color+';flex:none'}),
+         h('b',{class:'grow'},sub.name),
+         h('input',{type:'date',value:sub.deadline||'',style:'width:142px;min-height:34px;padding:4px 8px;font-size:13px',on:{change:e=>{sub.deadline=e.target.value;tc(sub);render()}}}),
+         h('button',{class:'btn sm',on:{click:()=>{if(confirm('Eliminare materia?')){rm('subjects',idx);render()}}}},'×')
+       ),
+       h('div',{class:'gap',style:'margin-top:6px'},
+         WDAYS.map(([dow,lbl])=>{
+           const on=(sub.days||[]).includes(dow);
+           return h('button',{class:'dpill'+(on?' on':''),on:{click:()=>{
+             sub.days=sub.days||[];
+             if(on)sub.days=sub.days.filter(x=>x!==dow);else sub.days.push(dow);
+             tc(sub);render();
+           }}},lbl[0]);
+         })
+       )
+     );
+     return row;
+   }),
+   h('div',{class:'gap',style:'margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)'},
+     h('div',{class:'grow'},sn),
+     h('div',{style:'width:142px'},sd),
+     h('button',{class:'btn pri sm',on:{click:()=>{
+       if(!sn.value.trim())return;
+       const col=SUB_COLS[S.subjects.length%SUB_COLS.length];
+       S.subjects.push(mk({name:sn.value.trim(),color:col,weight:1,days:[1,3,5],deadline:sd.value||''}));
+       save();render();
+     }}},'+ Aggiungi')
+   )
+ );
+ planCard.append(cfgDet);
+ v.append(planCard);
+
+ // 2. STATISTICHE PER MATERIA
+ if(sp.items.length){
+   const stCard=h('div',{class:'card'},h('h2',{},'Statistiche per materia (Questa settimana vs Ripartizione)'));
+   sp.items.forEach(sub=>{
+     const doneW=subSecs(sub.id,w0,w1);
+     const doneTot=subSecs(sub.id,0,T()+864e5);
+     const pct=sub.targetHrs?doneW/3600/sub.targetHrs*100:(doneW?100:0);
+     const dlTxt=sub.deadline?(' · ⏳ '+Math.max(0,Math.round((new Date(sub.deadline+'T00:00')-dayStart(T()))/864e5))+'g'):'';
+     stCard.append(h('div',{class:'row'},
+       h('div',{class:'grow'},
+         h('div',{style:'display:flex;justify-content:space-between;align-items:center'},
+           h('span',{},h('b',{style:'color:'+sub.color},'● '),h('b',{},sub.name)),
+           h('span',{class:'mu'},hm(doneW)+' / '+sub.targetHrs+'h sett.'+dlTxt)
+         ),
+         h('div',{class:'bar'},h('i',{style:'width:'+Math.min(100,pct)+'%;background:'+sub.color})),
+         h('div',{class:'mu',style:'margin-top:3px;font-size:12px'},'Totale storico tracciato: '+hm(doneTot)+'h · '+S.diary.filter(x=>x.subId===sub.id).length+' voci nel diario')
+       )
+     ));
+   });
+   v.append(stCard);
+ }
+
+ // 3. GRAFICO SETTIMANALE
+ const days=[];let mx=(S.studyCap+S.bizCap)*3600;
  for(let i=0;i<7;i++){const a=new Date(ws);a.setDate(a.getDate()+i);const f=a.getTime(),t=f+864e5,x={a,s:gs('s',f,t),b:gs('b',f,t),o:gs('f',f,t)};days.push(x);mx=Math.max(mx,x.s+x.b+x.o)}
  const ch=h('div',{class:'chart'});
  days.forEach(x=>{const tot=x.s+x.b+x.o,pc=y=>(tot?y/tot*100:0)+'%';ch.append(h('div',{class:'col'},h('div',{class:'mu'},hm(tot)),h('div',{class:'stack',style:'height:'+(tot/mx*100)+'%'},h('i',{style:'height:'+pc(x.s)+';background:#6366f1'}),h('i',{style:'height:'+pc(x.b)+';background:#f59e0b'}),h('i',{style:'height:'+pc(x.o)+';background:#94a3b8'})),h('div',{class:'mu'},x.a.toLocaleDateString('it-IT',{weekday:'short'}))))});
- v.append(h('div',{class:'card'},h('h2',{},'Questa settimana'),ch,h('div',{class:'lg'},h('span',{},h('b',{style:'background:#6366f1'}),'Studio'),h('span',{},h('b',{style:'background:#f59e0b'}),'Business'),h('span',{},h('b',{style:'background:#94a3b8'}),'Riflessione'))));
+ v.append(h('div',{class:'card'},h('h2',{},'Andamento giornaliero'),ch,h('div',{class:'lg'},h('span',{},h('b',{style:'background:#6366f1'}),'Studio'),h('span',{},h('b',{style:'background:#f59e0b'}),'Business'),h('span',{},h('b',{style:'background:#94a3b8'}),'Riflessione'))));
+
+ // 4. ORE RISPETTO AL BUDGET
  const c=h('div',{class:'card'},h('h2',{},'Ore rispetto al budget'));
  B.filter(x=>S.budgets[x[0]]||1).forEach(([k,l])=>c.append(h('div',{class:'row'},h('div',{class:'grow'},h('div',{},l),h('div',{class:'mu',id:'t_'+k}),h('div',{class:'bar'},h('i',{id:'w_'+k}))))));
- v.append(c)}
+ v.append(c);
+
+ // 5. DIARIO DELLO STUDIO PROFONDO
+ const dCard=h('div',{class:'card'},
+   h('div',{style:'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px'},
+     h('h2',{style:'margin:0'},'📓 Diario dello Studio Profondo ('+S.diary.length+')'),
+     S.subjects.length?sel([['all','Tutte le materie'],...S.subjects.map(x=>[x.id,x.name])],diaryFilter,val=>{diaryFilter=val;render()}):null
+   )
+ );
+ const filtered=diaryFilter==='all'?S.diary:S.diary.filter(x=>x.subId===diaryFilter);
+ if(!filtered.length){
+   dCard.append(h('div',{class:'mu'},'Nessuna voce nel diario ancora. Compilalo nel passo 1 (Studio profondo) per tenere traccia di capitoli e dimostrazioni.'));
+ }else{
+   filtered.slice(0,30).forEach(entry=>{
+     const realIdx=S.diary.findIndex(x=>x.id===entry.id);
+     dCard.append(h('div',{class:'row'},
+       h('div',{class:'grow'},
+         h('div',{style:'font-size:13px'},
+           h('b',{},fmtIt(entry.d)),' · ',
+           h('span',{style:'font-weight:600;color:var(--pri)'},entry.subName),
+           entry.mins?h('span',{class:'mu'},' ('+entry.mins+' min · '+(entry.mode==='new'?'Nuovo cap.':'Teorema/Core')+')'):''
+         ),
+         h('div',{style:'margin-top:3px;font-size:14px'},entry.note)
+       ),
+       h('button',{class:'btn sm',on:{click:()=>{if(confirm('Eliminare questa voce dal diario?')){rm('diary',realIdx);render()}}}},'×')
+     ));
+   });
+ }
+ v.append(dCard);
+}
 
 function rPrompts(v){
  const nm=h('input',{placeholder:'Nome del nuovo prompt'});
  S.prompts.forEach((x,i)=>{v.append(h('details',{class:'card'},h('summary',{},(x.id===S.active?'⭐ ':'')+x.n),
   h('textarea',{value:x.t,style:'min-height:220px',placeholder:'Testo. {{NOME}} crea un campo, {{LOG}} inserisce l’ultimo log.',on:{input:e=>{x.t=e.target.value;tc(x)}}}),
   h('div',{class:'gap'},h('button',{class:'btn pri sm',on:{click:()=>{S.active=x.id;save();tab='today';open='trainer';render()}}},'Usa oggi'),h('button',{class:'btn sm',on:{click:()=>copy(assemble(x))}},'Copia'),h('button',{class:'btn sm',on:{click:()=>{if(confirm('Eliminare questo prompt?')){rm('prompts',i);render()}}}},'Elimina'))))});
- v.append(h('div',{class:'card'},h('h2',{},'Nuovo prompt'),nm,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!nm.value.trim())return;S.prompts.unshift(mk({n:nm.value.trim(),t:'',vars:{}}));save();render()}}},'Aggiungi'),h('button',{class:'btn',on:{click:()=>{PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)){delete S.del[x.id];S.prompts.unshift({...x,c:T(),m:T(),vars:x.id==='pre-phd-v2'?{CORE_AREAS:'Topology, Functional Analysis, TDA'}:{}})}});save();render()}}},'Ripristina predefiniti'))));
- const lg=h('details',{class:'card'},h('summary',{},'Log salvati ('+S.logs.length+')'));
+ v.append(h('div',{class:'card'},h('h2',{},'Nuovo prompt'),nm,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!nm.value.trim())return;S.prompts.unshift(mk({n:nm.value.trim(),t:'',vars:{}}));save();render()}}},'Aggiungi'),h('button',{class:'btn',on:{click:()=>{PRE.forEach(x=>{if(!S.prompts.some(y=>y.id===x.id)){delete S.del[x.id];S.prompts.unshift({...x,c:T(),m:T(),vars:x.id==='pre-phd-v2'?{CORE_AREAS:'Functional Analysis, PDE, Topology, TDA'}:{}})}});save();render()}}},'Ripristina predefiniti'))));
+ const lg=h('details',{class:'card'},h('summary',{},'Log LLM salvati ('+S.logs.length+')'));
  S.logs.forEach((x,i)=>lg.append(h('div',{class:'row'},h('div',{class:'grow'},h('b',{},x.d),h('div',{class:'mu'},((S.prompts.find(y=>y.id===x.p)||{}).n||'')+' · '+x.t.slice(0,60).replace(/\n/g,' '))),h('button',{class:'btn sm',on:{click:()=>copy(x.t)}},'Copia'),h('button',{class:'btn sm',on:{click:()=>{if(confirm('Eliminare il log?')){rm('logs',i);render()}}}},'×'))));
  v.append(lg)}
 
@@ -338,8 +596,8 @@ function rMore(v){
  const ex=h('details',{class:'card'},h('summary',{},'Esami'),en,ed,h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{if(!en.value||!ed.value)return;S.exams.unshift(mk({n:en.value,d:ed.value}));save();render()}}},'Aggiungi')));
  S.exams.forEach((e,i)=>ex.append(h('div',{class:'row'},h('div',{class:'grow'},e.n+' · '+e.d),h('button',{class:'btn sm',on:{click:()=>{rm('exams',i);render()}}},'×'))));v.append(ex);
  const mn=h('input',{class:'n',type:'number',min:'1',placeholder:'min'}),os=sel(B.map(x=>[x[0],x[1]]),'course',()=>{});
- v.append(h('details',{class:'card'},h('summary',{},'Hai dimenticato il timer?'),os,h('div',{class:'gap'},mn,h('button',{class:'btn pri',on:{click:()=>{const m=+mn.value;if(!m)return;S.sessions.push({b:os.value,s:T()-m*6e4,e:T()});save();status('aggiunto ✓')}}},'Aggiungi minuti'))));
- v.append(h('div',{class:'card'},h('h2',{},'Anki'),h('a',{class:'btn pri',href:'https://ankiweb.net/decks',target:'_blank',rel:'noopener'},'Apri AnkiWeb ↗'),h('div',{class:'mu',style:'margin-top:8px'},'Per creare schede usa il prompt “Schede Anki” nella scheda Prompt, poi importa il file CSV/testo in Anki.')));
+ v.append(h('details',{class:'card'},h('summary',{},'Hai dimenticato il timer?'),os,h('div',{class:'gap'},mn,h('button',{class:'btn pri',on:{click:()=>{const m=+mn.value;if(!m)return;S.sessions.push({b:os.value,s:T()-m*6e4,e:T(),...(os.value==='course'&&currentSub()?{subId:currentSub().id}:{})});save();status('aggiunto ✓')}}},'Aggiungi minuti'))));
+ v.append(h('div',{class:'card'},h('h2',{},'Anki'),h('a',{class:'btn pri',href:'https://ankiweb.net/decks',target:'_blank',rel:'noopener'},'Apri AnkiWeb ↗'),h('div',{class:'mu',style:'margin-top:8px'},'Per creare schede usa il prompt “Schede Anki” nella scheda Prompt, poi importa il file in Anki.')));
  const c=cfg(),tk=h('input',{type:'password',placeholder:'Token GitHub (solo permesso gist)',value:c.token||''}),gi=h('input',{placeholder:'ID gist (vuoto sul primo dispositivo)',value:c.gist||''});
  v.append(h('details',{class:'card'},h('summary',{},'Sincronizzazione dispositivi'),h('div',{class:'mu'},'Token classico GitHub con solo il permesso “gist”. Sul secondo dispositivo incolla lo stesso token e l’ID gist.'),h('div',{style:'margin-top:8px'},tk),h('div',{style:'margin-top:8px'},gi),
   h('div',{class:'gap'},h('button',{class:'btn pri',on:{click:()=>{localStorage.setItem('st-sync',JSON.stringify({token:tk.value.trim(),gist:gi.value.trim()}));syncNow().then(()=>render())}}},'Salva e sincronizza'),h('button',{class:'btn',on:{click:()=>{localStorage.removeItem('st-sync');status('sync spento');render()}}},'Spegni')),
